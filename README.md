@@ -120,3 +120,27 @@ Pinned environment: `leanprover/lean4:v4.36.0` + `mathlib4@fc4f59e577feb1a495667
   - `reductions/wp-erdos-oler-conjecture.R1.H3.R3.lean` is a **drop-in, warning-free, axiom-clean LTS reduction** that does not collide with `#286895` (`R1.H3.R1`) or `#289059` (`R1.H3.R2`).
   - Note: per the standing directive ("don't make PRs yet unless closing the problem"), hold PR submission until either (a) we decide to open the reduction PR to establish the clean Zeng/Davis `R1.H3.R3` frontier (recommended if we want to close `wp-erdos-oler-conjecture` leaf-by-leaf, since `R1.H1` and `R1.H2` are already merged), or (b) we formalize the remaining analytic/topological bridge (Oler's polygonal bound Thm 2.1/2.2, Delaunay Thm 2.5, Lemma 3.2 full proof, Sections 6–8, and Lemmas 9.1/9.4) to close `H3` outright.
   - Fastest incremental follow-up: split `R1.H3.R3.H2` (Oler's convex bound) and `R1.H3.R3.H1` (`k = 3`, already proved in `#289059`) out cleanly, and promote `ErdosOlerCore.lean` theorems into leaf proofs as the Zeng DAG reductions land.
+
+## Disk edge accounting for equation (3.3)
+
+[DiskEdges.lean](core/DiskEdges.lean) proves the passage from (3.5) to
+(3.3) in Wang, Yue and Zeng, arXiv:2612.21789v1. The chord bounds for
+sine and cosine give the obtuse boundary estimate. Each interior pair
+has nonnegative combined charge. An explicit bijection from face sides
+to paired and boundary edges prevents omissions or double counting.
+
+The theorem `ErdosOlerCore.lemma_3_1_eq_3_3` assumes the local inequality
+(3.5), the incidence bijection and the stated metric and weight conditions.
+Constructing those data for a packing and proving (3.4) remain open here.
+
+From the repository root with a Lean 4.36.0 Mathlib environment on
+LEAN_PATH, run the following commands.
+
+```sh
+cd core
+lean -o ErdosOlerCore.olean ErdosOlerCore.lean
+LEAN_PATH="$PWD:$LEAN_PATH" lean DiskEdges.lean
+```
+
+The second command invoking Lean prints the dependencies of all five
+new theorems. Each uses only propext, Classical.choice and Quot.sound.
