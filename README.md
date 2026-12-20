@@ -34,6 +34,33 @@ The additional modules address the proof by Wang, Yue and Zeng
   [CentralEars](core/CentralEars.lean) uses it for Proposition 9.5 with
   exterior and surplus hypotheses.
 
+### From a packing to a connected mesh
+
+[RealizationReduction](core/RealizationReduction.lean) proves
+`reduce_to_realizations`. The two inputs are [TriangleRealization and
+ReflectedRealization](core/MeshAssembly.lean). Each now starts with a
+mesh on the actual sites with a cyclic wall and tight local inequalities.
+The mesh construction, boundary order and connectivity are proved here.
+[MeshFlow](core/MeshFlow.lean) gives the divergence and face boundary
+maps. [CycleFill](core/CycleFill.lean) through
+[CycleExterior](core/CycleExterior.lean) use binary face coefficients
+to control the sides of a simple cycle.
+
+For the positive defect count, [HighBound](core/HighBound.lean) and
+[FourReduction](core/FourReduction.lean) isolate short configurations.
+[PairPentagons](core/PairPentagons.lean) rules out the matching case
+using two rim arcs. [StripBridge](core/StripBridge.lean) proves
+`Realized.three_from_layouts` under pair and triple estimates, post-flip
+facts and strip layout hypotheses. [ReducedRows](core/ReducedRows.lean)
+derives the middle case from the row inequalities. Its theorem
+`Realized.three_from_rows` requires the two lower bounds, a strip model
+and the remaining placements in the case of positive excess four.
+[DoubleStrip](core/DoubleStrip.lean) proves the double position and
+restricts the isolated path. Its `Realized.three_local` needs only
+the corresponding local placements in addition to the two lower bounds
+and strip model. These inputs still require geometric proofs. Even a bound of three leaves the subsequent classification and
+the assembly of the area estimates to justify.
+
 ### What remains to prove
 
 [VacancyReduction](core/VacancyReduction.lean) proves

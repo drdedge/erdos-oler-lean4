@@ -59,7 +59,17 @@ def replay(work, checkout):
                  'HexagonOler', 'ChainOler', 'FanPacking', 'EmptyCover',
                  'DiskMetricBridge', 'EarScalar', 'FanZigzag', 'Exterior',
                  'Vacancy', 'Triangulation', 'WallCounts', 'VacancyReduction',
-                 'PatchWeights', 'HighDefect', 'DiskExtraction', 'PatchIndex', 'PanelPerm']:
+                 'PatchWeights', 'HighDefect', 'DiskExtraction', 'PatchIndex', 'PanelPerm',
+                 'WallRegion', 'WallCycle', 'MeshAssembly', 'HighGeometry', 'SixGeometry',
+                 'PositiveGraph', 'PositiveMasks', 'PositiveShape', 'SixAssembly',
+                 'FiveGeometry', 'FiveReduction', 'FiveCases', 'QuadCenters', 'FiveWitness',
+                 'FivePentagon', 'RimFive', 'FiveAssembly', 'HighBound', 'ChainCount',
+                 'MeshConnected', 'MeshFlow', 'RealizationReduction',
+                 'CycleFill', 'CycleEuler', 'CycleInterior', 'CycleExterior',
+                 'RimSites', 'CommonRings', 'FourGeometry', 'AfterFlip',
+                 'FourPairs', 'FourPath', 'FourSquare', 'FourStar',
+                 'HighRealized', 'FourReduction', 'PairPentagons',
+                 'StripGeometry', 'StripBridge', 'ReducedRows', 'DoubleStrip']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -78,6 +88,12 @@ def replay(work, checkout):
         for deps in re.findall(r'depends on axioms: \[([^\]]*)\]', p.stdout):
             if {a.strip() for a in deps.split(',')} - allowed:
                 raise ValueError(deps)
+        if name == 'RealizationReduction' and ".reduce_to_realizations' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for reduce_to_realizations')
+        if name == 'StripBridge' and ".three_from_layouts' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for three_from_layouts')
+        if name == 'DoubleStrip' and ".three_local' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for three_local')
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
             raise ValueError('missing audit for remaining')
         if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:
