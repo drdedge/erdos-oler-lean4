@@ -70,6 +70,19 @@ positive vertex with excess at most three the only surviving case has
 two opposite unit legs at a degree-eight root. Construction of the
 ordered development from the mesh is still required.
 
+[MeshExact](core/MeshExact.lean) solves the face potential equation
+for finite abelian groups, integers and Eisenstein coordinates on a tight
+mesh with cyclic boundary. [MeshTransport](core/MeshTransport.lean),
+[MeshHeading](core/MeshHeading.lean) and [CutFlow](core/CutFlow.lean)
+use this to orient all triangles consistently off any connected cut
+through the defects, given the wall headings.
+
+[FlipDeficit](core/FlipDeficit.lean) counts simultaneous edge flips and
+excludes zero or one residual unit by comparing cut areas modulo three.
+[FlipAtlas](core/FlipAtlas.lean) gives `Realized.triangle_three` and
+`Realized.rhombus_three`. They require local coordinate charts on the
+exchanged faces together with the strip model and local placements.
+
 ### What remains to prove
 
 [VacancyReduction](core/VacancyReduction.lean) proves

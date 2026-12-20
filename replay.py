@@ -70,7 +70,8 @@ def replay(work, checkout):
                  'FourPairs', 'FourPath', 'FourSquare', 'FourStar',
                  'HighRealized', 'FourReduction', 'PairPentagons',
                  'StripGeometry', 'StripBridge', 'ReducedRows', 'DoubleStrip',
-                 'RootWords', 'SingleRoot']:
+                 'RootWords', 'SingleRoot',
+                 'MeshExact', 'MeshTransport', 'MeshHeading', 'CutFlow', 'FlipDeficit', 'FlipAtlas']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -97,6 +98,12 @@ def replay(work, checkout):
             raise ValueError('missing audit for three_local')
         if name == 'SingleRoot' and ".single_root' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for single_root')
+        if name == 'MeshExact' and ".fill_int' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for fill_int')
+        if name == 'CutFlow' and ".orient_cut' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for orient_cut')
+        if name == 'FlipAtlas' and ".triangle_three' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for triangle_three')
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
             raise ValueError('missing audit for remaining')
         if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:
