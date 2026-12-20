@@ -5,6 +5,53 @@ Standalone clean-room formalization and verification bundle based on X. Zeng, ar
 
 ---
 
+## Verified progress on the remaining case
+
+The conjecture is still open in this development. In the original R3
+numbering, [FiveCircles](core/FiveCircles.lean) proves H1 and
+[OlerBridge](core/OlerBridge.lean) proves H2 by specializing the merged
+LeftToSolve proof of the Folkman–Graham inequality.
+[Remaining](core/Remaining.lean) gives the precise implication from R3.H3
+alone to R1.H3. It still needs an exclusion of all saturated corner-occupied
+packings with k ≥ 4 in the stated interval.
+
+The additional modules address the proof by Wang, Yue and Zeng
+([arXiv:2612.21789v1](https://arxiv.org/abs/2612.21789v1)).
+
+* [CornerStrip](core/CornerStrip.lean), [Rhombus](core/Rhombus.lean),
+  [PolygonOler](core/PolygonOler.lean) and [RhombusOler](core/RhombusOler.lean)
+  normalize packings and derive reflected bounds.
+* [DelaunayBoundary](core/DelaunayBoundary.lean) establishes forced edges
+  and metric bounds for a disk with the specified incidence data.
+* [TriangleWeights](core/TriangleWeights.lean) proves Lemma 3.2 in
+  sine-rule coordinates and equation (3.3) from metric and incidence data.
+  [WallBudget](core/WallBudget.lean) and [WallCorrection](core/WallCorrection.lean)
+  extend the estimate to (3.4) under the stated wall and disk conditions.
+* [DefectClassification](core/DefectClassification.lean) handles particular
+  developed stars. A global classification is still required.
+* [EarPair](core/EarPair.lean) reduces Lemma 9.1 to a scalar estimate.
+  [CentralArea](core/CentralArea.lean) proves the scalar Lemma 9.4.
+  [CentralEars](core/CentralEars.lean) uses it for Proposition 9.5 with
+  exterior and surplus hypotheses.
+
+### Reproduction
+
+Use Lean 4.36.0 with Mathlib commit
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. From a built Mathlib checkout,
+run `lake env python3 -IBS /path/to/erdos-oler-lean4/replay.py`.
+The optional `--checkout PATH` uses a local copy of open-math-agents.
+The script checks three public source hashes from
+[the pinned revision](https://github.com/lefttosolve2/open-math-agents/tree/62d8cbc9d65b44fb3462db99c977ea3d9ea20c8a).
+It omits the upstream conjecture placeholder and the parent theorem referencing
+that declaration. In the upstream Oler proof it renames deprecated conditional
+lemmas and replaces one expensive congruence search with an explicit application
+of congrArg. These changes leave theorem statements intact. The replay builds
+in a fresh temporary directory and checks printed dependencies against the
+three standard axioms.
+
+The following original audit describes the initial release. Its PR status,
+theorem counts and outstanding work are historical.
+
 ## 1. Pre-Flight Audit (`lefttosolve2/open-math-agents`, Wiki API, Failures API)
 
 - **Wiki API** (`https://wiki.lefttosolve.com/api/problem/wp-erdos-oler-conjecture`):
