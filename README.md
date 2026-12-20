@@ -34,6 +34,31 @@ The additional modules address the proof by Wang, Yue and Zeng
   [CentralEars](core/CentralEars.lean) uses it for Proposition 9.5 with
   exterior and surplus hypotheses.
 
+### What remains to prove
+
+[VacancyReduction](core/VacancyReduction.lean) proves
+`reduce_to_assemblies`. It takes two geometric existence statements,
+`TriangleAssembly` and `ReflectedAssembly`. Both require constructing a
+classified patch with compatible exterior faces, edge incidences, sectors,
+weights, and area and boundary decompositions. Neither construction is
+complete. [WallCounts](core/WallCounts.lean) decides which container to
+use. Its site count and the Euler identity in the assembly turn the
+local estimates into a contradiction in either case.
+
+[Triangulation](core/Triangulation.lean) constructs a consistent mesh.
+[DiskMetricBridge](core/DiskMetricBridge.lean) connects metric and
+weighted disk data. [EarScalar](core/EarScalar.lean) supplies the remaining
+scalar estimate from Lemma 9.1. [FanZigzag](core/FanZigzag.lean),
+[Exterior](core/Exterior.lean) and [Vacancy](core/Vacancy.lean) combine
+the local inequalities once patch and incidence data are given.
+
+[PatchWeights](core/PatchWeights.lean) checks the lattice weights and rim
+costs for the local layouts. [HighDefect](core/HighDefect.lean) rules out
+several high-defect configurations subject to the incidence hypotheses
+in its statements. [DiskExtraction](core/DiskExtraction.lean) and
+[PatchIndex](core/PatchIndex.lean) construct a disk and edge indices
+from a region and its boundary data.
+
 ### Reproduction
 
 Use Lean 4.36.0 with Mathlib commit

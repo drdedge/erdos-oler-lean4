@@ -55,7 +55,11 @@ def replay(work, checkout):
     for name in ['FiveCircles', 'OlerBridge', 'Remaining', 'ErdosOlerCore',
                  'DiskEdges', 'WallCorrection', 'WallBudget', 'CornerStrip', 'Rhombus', 'CentralArea',
                  'TriangleWeights', 'EarPair', 'CentralEars', 'DefectClassification',
-                 'PolygonOler', 'RhombusOler', 'DelaunayBoundary']:
+                 'PolygonOler', 'RhombusOler', 'DelaunayBoundary',
+                 'HexagonOler', 'ChainOler', 'FanPacking', 'EmptyCover',
+                 'DiskMetricBridge', 'EarScalar', 'FanZigzag', 'Exterior',
+                 'Vacancy', 'Triangulation', 'WallCounts', 'VacancyReduction',
+                 'PatchWeights', 'HighDefect', 'DiskExtraction', 'PatchIndex', 'PanelPerm']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -76,6 +80,8 @@ def replay(work, checkout):
                 raise ValueError(deps)
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
             raise ValueError('missing audit for remaining')
+        if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for reduce_to_assemblies')
 
 
 if __name__ == '__main__':
