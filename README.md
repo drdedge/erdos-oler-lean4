@@ -58,7 +58,7 @@ and the remaining placements in the case of positive excess four.
 [DoubleStrip](core/DoubleStrip.lean) proves the double position and
 restricts the isolated path. Its `Realized.three_local` needs only
 the corresponding local placements in addition to the two lower bounds
-and strip model. These inputs still require geometric proofs. Even a bound of three leaves the subsequent classification and
+and strip model. The two lower bounds are now proved on both container meshes below. The strip model and local placements remain open. Even a bound of three leaves the subsequent classification and
 the assembly of the area estimates to justify.
 
 [RootWords](core/RootWords.lean) computes the displacement and signed
@@ -102,6 +102,24 @@ combinatorial input involves only edge incidences and sector counts.
 It requires finding a cut into the paired paths with the prescribed
 turns. For such a cut a root of excess three is impossible, and a root
 of excess two has both degree-five terminals as neighbors.
+
+**The unconditional range on both packing meshes is now 2 ≤ P ≤ 4.**
+[MeshPath](core/MeshPath.lean) and [ChainLift](core/ChainLift.lean)
+route one sixth-turn along an injective path. [BankPotential](core/BankPotential.lean)
+and [BankMass](core/BankMass.lean) cancel its area contribution using
+signed point masses at each vertex. [LongChart](core/LongChart.lean)
+through [FlipTilt](core/FlipTilt.lean) keep the original diagonal as
+the long diagonal of a rhombus. Each half has area one and the corrected
+heading divergence gives exactly the new defect count.
+
+[TiltBound](core/TiltBound.lean) proves the lower bound for any distinct
+batch of critical flips, including the empty batch. This discharges both
+lower bounds in `three_local` without assuming exchanged-face charts.
+[DevelopedPacking](core/DevelopedPacking.lean) realizes the triangle
+and reflected meshes with these bounds. [DevelopedReduction](core/DevelopedReduction.lean)
+proves `reduce_to_developed` from the two remaining assembly statements.
+The strip model and placements at P = 4, the lower-excess classification
+and geometric assembly obligations still require proofs.
 
 ### What remains to prove
 

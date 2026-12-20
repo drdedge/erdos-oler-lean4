@@ -72,7 +72,8 @@ def replay(work, checkout):
                  'StripGeometry', 'StripBridge', 'ReducedRows', 'DoubleStrip',
                  'RootWords', 'SingleRoot',
                  'MeshExact', 'MeshTransport', 'MeshHeading', 'CutFlow', 'FlipDeficit', 'FlipAtlas',
-                 'FlipPairing', 'BoundaryHeading', 'CutTranslation', 'CutAtlas', 'CutArea', 'CutFan', 'CutWalk', 'CutSpokes', 'RootPattern', 'RootClassification', 'PanelDevelopment']:
+                 'FlipPairing', 'BoundaryHeading', 'CutTranslation', 'CutAtlas', 'CutArea', 'CutFan', 'CutWalk', 'CutSpokes', 'RootPattern', 'RootClassification', 'PanelDevelopment',
+                 'MeshPath', 'BankPotential', 'BankMass', 'BankRotation', 'LongChart', 'TiltOrientation', 'FlipTilt', 'ChainLift', 'TiltBound', 'PanelMesh', 'DevelopedPacking', 'DevelopedReduction']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -115,6 +116,14 @@ def replay(work, checkout):
             raise ValueError('missing audit for classify')
         if name == 'PanelDevelopment' and ".rhombus_walk' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for rhombus_walk')
+        if name == 'MeshPath' and ".simple_path' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for simple_path')
+        if name == 'TiltBound' and ".tilted_lower' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for tilted_lower')
+        if name == 'DevelopedPacking' and ".reflected_developed' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for reflected_developed')
+        if name == 'DevelopedReduction' and ".reduce_to_developed' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for reduce_to_developed')
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
             raise ValueError('missing audit for remaining')
         if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:
