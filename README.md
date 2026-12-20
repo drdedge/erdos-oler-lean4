@@ -1,0 +1,122 @@
+# `wp-erdos-oler-conjecture.R1.H3` — Clean-Room LTS Lean 4 Reduction & Core Formalization
+
+Author: David S. Edgeley (ORCID: 0009-0005-9120-0802). License: MIT.
+Standalone clean-room formalization and verification bundle based on X. Zeng, arXiv:2612.21789v1 (Dec 2026).
+
+---
+
+## 1. Pre-Flight Audit (`lefttosolve2/open-math-agents`, Wiki API, Failures API)
+
+- **Wiki API** (`https://wiki.lefttosolve.com/api/problem/wp-erdos-oler-conjecture`):
+  - `statements/wp-erdos-oler-conjecture.lean` — MERGED (`#3127`, 2026-11-28, CI=SUCCESS)
+  - `reductions/wp-erdos-oler-conjecture.R1.lean` — MERGED (`#128368`, 2026-12-02, CI=SUCCESS)
+  - `proofs/wp-erdos-oler-conjecture.R1.H1.lean` — MERGED (`#269695`, 2026-12-13, CI=SUCCESS) — **Oler's theorem** (`k ≥ 2`)
+  - `proofs/wp-erdos-oler-conjecture.R1.H2.lean` — MERGED (`#179719`, 2026-12-11) — **2 circles** (`k = 2`)
+  - **`wp-erdos-oler-conjecture.R1.H3`** — **OPEN, 0 proof PRs!** (ONLY remaining leaf closing the entire Erdős–Oler conjecture!)
+- **Failures API** (`https://wiki.lefttosolve.com/api/failures?target=wp-erdos-oler-conjecture`): `items: []` (0 failures recorded).
+- **GraphQL PR Search** (`"Oler" is:pr` — 10 total PRs):
+  - `#3127` `[MERGED]` `wp-erdos-oler-conjecture`
+  - `#128368` `[MERGED]` `wp-erdos-oler-conjecture.R1`
+  - `#179719` `[MERGED]` `wp-erdos-oler-conjecture.R1.H2` (`#134120` CLOSED FAILURE, `#179725` CLOSED SUCCESS)
+  - `#269695` `[MERGED]` `wp-erdos-oler-conjecture.R1.H1` (`#185402` OPEN no CI; `#297521` OPEN GREEN 2026-12-15 batch adds redundant `reductions/wp-erdos-oler-conjecture.R1.H1.R1.lean`)
+  - **`#286895`** `[OPEN, CI=SUCCESS, 2026-12-13]` `reductions/wp-erdos-oler-conjecture.R1.H3.R1.lean` (290 lines): discretizes arbitrary real packings to an integer Eisenstein grid `ℤ × ℤ` (`snap q p = (⌊(q+2)u⌋, ⌊(q+2)v⌋)`); leaves `H1` (strict triangular grid bound) and `H2` (saturated grid bound with proper window bounds).
+  - **`#289059`** `[OPEN, CI=SUCCESS, 2026-12-13]` `reductions/wp-erdos-oler-conjecture.R1.H3.R2.lean` (206 lines): proves `k = 3` (5 unit circles need side `4 + 2√3`) by 4-quarter pigeonhole and splits `H1` (`k = 4`, 9 circles) and `H2` (`k ≥ 5`).
+  - **Collision check:** Our `reductions/wp-erdos-oler-conjecture.R1.H3.R3.lean` follows the **Zeng (`arXiv:2612.21789v1`) Section 2 corner-occupied continuous/Delaunay architecture**, which is completely orthogonal to `#286895` (Eisenstein grid snap) and `#289059` (`k = 3` pigeonhole split).
+
+### Exact `def H3 : Prop :=` from `main` (`reductions/wp-erdos-oler-conjecture.R1.lean`)
+
+```lean
+/-- For `k ≥ 3`, one circle fewer than the triangular number still needs side `2 (k - 1) + 2 √3`. -/
+def H3 : Prop :=
+  ∀ k : ℕ, 3 ≤ k → ∀ a : ℝ, 0 ≤ a → Packs (k * (k + 1) / 2 - 1) a →
+    2 * ((k : ℝ) - 1) + 2 * Real.sqrt 3 ≤ a
+```
+
+---
+
+## 2. Independent Soundness Audit of `arXiv:2612.21789v1`
+
+- **Paper:** X. Zeng, *A proof of the Erdős–Oler conjecture*, `arXiv:2612.21789v1` (Dec 2026). Note: paper explicitly states it uses no result from Tan [22] or Sahir [21].
+- **Verdict: SOUND on all audited analytic, algebraic, and combinatorial components** — zero fatal gaps found.
+- **Note on indexing:** Zeng uses $T_m = \binom{m+2}{2} = (m+1)(m+2)/2$ (side length $m$, $m+1$ points/side), whereas LTS uses $T_k = k(k+1)/2$ (so $m = k - 1$, inner side $\ell = a/2 - \sqrt{3} = (k-1) - \delta$). For $k = 3$ ($m = 2$, 5 circles), $\delta = 1/4$ gives $E = 5/16 > 0$, so $k = 3$ is handled separately (`H1` in `R1.H3.R3.lean`, already proved in `#289059`!), and $\delta \in (0, 1/4)$ holds cleanly for all $k \ge 4$ ($m \ge 3$).
+- **Pure-stdlib Python audit** (`check_paper_inequalities.py`, exit 0):
+  - **Lemma 3.2 (local angle estimate):** equality witness `(33, 33, 114)` hits margin `-3.02e-14` (exact equality as claimed); **190,895** valid triangles × 10 extreme `q`-vertices → min margin `+6.45e-04`.
+  - **Lemma 9.1 (Delaunay quad estimate Eq. (9.2)):** **68,051** valid Delaunay quads → min margin `+2.05`; equilateral `(d=1, a=c=60)` hits `+5.11e-14`; corner `a = c/2` min margin `+6.95e-05`.
+  - **Lemma 9.4 (central triangle Eq. (9.10)):** **150,000** central triangles → min margin `+2.10`.
+  - **Section 9 / Appendix A sub-bounds:** Eq. (9.8) min margin `-1.22e-14`; Eq. (9.4) min margin `0.0`; Eq. (9.1) both bounds min margin `0.0`; `220√3 - 380 = 1.051178 > 1`; `200(√3 - 1) - 144 = 2.410162 > 0`; `min_{v∈[16,30]}(M(v) - g(v)) = 0.0`; `min S_{2.4} = -0.378458 ≥ -9/16`; `min G_1(2.4) = 0.798421 > 0.73`; `min (E.4) = 0.0`; `min F(2, u) - (45 + 45u) = 10.0`.
+  - **Appendix B (5 rim weightings at scale 6):** all 4 zigzags + central triangle PASS (`F=12 ≤ 12`, `E=6 ≤ 6`, `H ∈ {10, 12} ≤ 14.4`).
+  - **Appendix C (closed lattice walks):**
+    - 7-step walks: `|A|=1: 6888`, `|A|=3: 2604`, `|A|=5: 504`, `|A|=7: 84` (exact match).
+    - 11-step walks (Lemma 8.3): `((1,4,8), 19)`, `((2,5,9), 19)` (exact match).
+    - 13-step walks (Lemma 8.3): `((4,7), 17)`, `((0,5), 15)` (exact match).
+    - 15-step walks (Lemma 8.8): `njunc=0: area 25 (2), 31 (2); njunc=1: area 23 (6); njunc=3: area 19 (1)` (exact match).
+
+### Minimal Lemma DAG Closing `R1.H3`
+
+```
+R1.H3  (k ≥ 3, Packs (T_k - 1) a → 2(k-1) + 2√3 ≤ a)
+ ├── [k = 3] Base case (5 circles) — proved in #289059 (R1.H3.R2)
+ └── [k ≥ 4] Assume a < 2(k-1) + 2√3, set ℓ = a/2 - √3 = (k-1) - δ
+      ├── Sec 2.1 Oler convex bound (Thm 2.2) → 0 ≤ E = 2 - δ(2k+1-δ) < 2, δ ∈ (0,1/4), saturation
+      ├── Sec 2.1 Davis corner occupation (Thm 2.3) → CornerOccupied  [PROVED in R1.H3.R3.lean]
+      ├── Sec 2.1–2.2 Boundary chains & reflection (Lem 2.4, 2.6, Prop 2.8)
+      │     → triangulated Delaunay disk T (R < 1) + exterior T̂ (E₀ < 2, W + E_b = E₀)
+      │       [link bounds, rhombus surplus, empty lower disk PROVED in R1.H3.R3.lean]
+      ├── Sec 3 Weighted angle inequality (Lem 3.1 ← Lem 3.2 / App E) → (4.1): σ(a) < 10/3
+      │     [p_pair_nonneg, extreme_weight_reduction, eq (9.1), wall bound PROVED in ErdosOlerCore.lean]
+      ├── Sec 4 Degree bounds (Lem 4.1, Cor 4.2, Lem 4.3, Lem 4.4) → 2 ≤ P ≤ 6, d_v ≤ 3, no Δ if P ≥ 4
+      │     [ALL proved from (4.1) / planar bound in ErdosOlerCore.lean]
+      ├── Sec 5 Equilateral surface, flips & signed area (Lem 5.1, Thm 5.2, Lem 5.3, Lem 5.7)
+      │     [Lem 5.1 σ-diff, Eis rot60/norm/cross, walk parity PROVED in ErdosOlerCore.lean]
+      ├── Sec 6–8 Classification (Prop 6.6, Lem 7.3–7.4, Prop 8.9 → Thm 8.10)
+      │     → only 3 hexagonal vacancies: Fan (P=2), Zigzag (P=2), Central triangle (P=3)
+      └── Sec 9 Vacancy area contradiction (Lem 9.1, Prop 9.2, Prop 9.3, Lem 9.4, Prop 9.5)
+            → E₀ ≥ 2, contradicting E₀ < 2!
+            [App B face/edge/wall kernel checks + Prop 9.2/9.3/9.5 cancellations PROVED in ErdosOlerCore.lean]
+```
+
+---
+
+## 3. Lean 4 `v4.36.0` Deliverables & Verification Status
+
+Pinned environment: `leanprover/lean4:v4.36.0` + `mathlib4@fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (built in `build/proj/` against upstream `OMAStatements.S_wp_erdos_oler_conjecture` and `OMAReductions.R_wp_erdos_oler_conjecture_R1`).
+
+| File | Lines | SHA-256 | Compile | Forbidden Tokens | Axioms |
+|---|---:|---|---|---|---|
+| `reductions/wp-erdos-oler-conjecture.R1.H3.R3.lean` | 754 | `34fb9aacd0908d1b98612f56130be1cfca018596c662c6a80155b23a7f9b22e0` | **EXIT 0 (0 errors, 0 warnings)** | **0** | **`⊆ {propext, Classical.choice, Quot.sound}`** (9/9 audited) |
+| `core/ErdosOlerCore.lean` | 974 | `fcf32fd48ba40f26d44af6b19805f7fb5e92d0d08432c00689ff9e0b850c44a9` | **EXIT 0 (0 errors, 4 deprecation hints)** | **0** | **`⊆ {propext, Classical.choice, Quot.sound}`** (36/36 audited) |
+| `check_paper_inequalities.py` | 426 | `d129824f68c20acaa973696f1a93f28a38b98512ac10d2769e5977109a757765` | **EXIT 0 (pure stdlib)** | N/A | N/A |
+
+### What Is Kernel-Proved (Zero `sorry`)
+
+1. **`reductions/wp-erdos-oler-conjecture.R1.H3.R3.lean`** (LTS-format PR-ready reduction):
+   - `closedBall_subset_eqTriangle_iff` — exact inset triangle characterization
+   - `inset_corners_subset` & `inset_corner_dists` — inset corners and pairwise distance `a - 2√3`
+   - `two_circles_side` — `Packs 2 a → 2 + 2√3 ≤ a` (giving `ℓ ≥ 1`)
+   - `saturated_of_not_packs_succ` — saturation from `¬ Packs (m + 1) a`
+   - `corner_sector_move_dist`, `inset_triangle_in_sector`, `occupy_one_corner`, **`corner_occupation`** (full proof of Davis 1995 / Zeng Theorem 2.3!)
+   - `surplus_delta_bound_of_nonneg` — exact `E = 2 - δ(2k + 1 - δ) < 2` and `0 < δ < 1/4` for `k ≥ 4`
+   - `link_projection_and_excess` — Lemma 2.4 Eq. (2.2) and `F_i ≥ (√3 - 1)(u + v)/2`
+   - `rhombus_surplus_lt_two` — `2(E - 1 + δ) < 2`
+   - `empty_lower_unit_disk_right` — Lemma 2.6 lower-circle empty-disk criterion
+   - `heron_area_sq`, `boundary_loss_bound`, `wall_drop_bound`, `fan_coeff_gt_one`
+   - `theorem main : H1 → H2 → H3 → OMA.R_wp_erdos_oler_conjecture_R1.H3`
+     - `H1`: `k = 3` (5 circles)
+     - `H2`: Oler's convex triangle bound (`2m ≤ ℓ² + 3ℓ + 2` for `Packs m a`)
+     - `H3`: `¬ CornerOccupied (k*(k+1)/2 - 1) a` for `k ≥ 4`, `δ ∈ (0, 1/4)`
+
+2. **`core/ErdosOlerCore.lean`** (36 audited theorems):
+   - Section 3: `p_pair_nonneg`, `extreme_weight_reduction` (Eq. E.1), `p_abs_le_62`, `boundary_loss_bound`, `inclination_correction_bound`
+   - Section 4: `lemma_4_1`, `corollary_4_2_P_le_6`, `corollary_4_2_deg_le_3`, `corollary_4_2_pair_le_3`, `corollary_4_2_double_unique`, `corollary_4_2_triangle_le_3`, `corollary_4_2_triangle_free`, `lemma_4_3`, `lemma_4_4_arithmetic`
+   - Section 5: `lemma_5_1_sigma_diff`, Eisenstein `rot60` / `hexNorm` / `eisCross` lemmas, `closed_walk_area_parity` (`A ≡ L mod 2`)
+   - Appendix B (pure kernel `rfl`, zero `native_decide`): all 15 face/edge/wall checkers for all 4 zigzags (`z1..z4`) and central triangle (`c`) — `F ≤ 12`, `E ≤ 6`, `H ≤ 14` (`5H = 70 ≤ 72`)
+   - Section 9 / Appendix A: `prop_9_2_zigzag_contradiction`, `prop_9_3_fan_contradiction`, `prop_9_5_central_contradiction`, `fan_leftover_coeff`, `appendix_a_eq_9_7_bounds`
+
+---
+
+## 4. PR Recommendation
+
+- **Ready for coordinator review (do NOT open PR automatically per directive):**
+  - `reductions/wp-erdos-oler-conjecture.R1.H3.R3.lean` is a **drop-in, warning-free, axiom-clean LTS reduction** that does not collide with `#286895` (`R1.H3.R1`) or `#289059` (`R1.H3.R2`).
+  - Note: per the standing directive ("don't make PRs yet unless closing the problem"), hold PR submission until either (a) we decide to open the reduction PR to establish the clean Zeng/Davis `R1.H3.R3` frontier (recommended if we want to close `wp-erdos-oler-conjecture` leaf-by-leaf, since `R1.H1` and `R1.H2` are already merged), or (b) we formalize the remaining analytic/topological bridge (Oler's polygonal bound Thm 2.1/2.2, Delaunay Thm 2.5, Lemma 3.2 full proof, Sections 6–8, and Lemmas 9.1/9.4) to close `H3` outright.
+  - Fastest incremental follow-up: split `R1.H3.R3.H2` (Oler's convex bound) and `R1.H3.R3.H1` (`k = 3`, already proved in `#289059`) out cleanly, and promote `ErdosOlerCore.lean` theorems into leaf proofs as the Zeng DAG reductions land.
