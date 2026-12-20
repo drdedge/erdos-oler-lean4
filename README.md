@@ -61,6 +61,15 @@ the corresponding local placements in addition to the two lower bounds
 and strip model. These inputs still require geometric proofs. Even a bound of three leaves the subsequent classification and
 the assembly of the area estimates to justify.
 
+[RootWords](core/RootWords.lean) computes the displacement and signed
+area of paired developed legs. [SingleRoot](core/SingleRoot.lean) proves
+a version of Lemma 8.1 from these step words with closure, area two
+and ordered sectors. Three consecutive unit legs would require two gaps
+of at least five sectors each at a root with only nine. For a single
+positive vertex with excess at most three the only surviving case has
+two opposite unit legs at a degree-eight root. Construction of the
+ordered development from the mesh is still required.
+
 ### What remains to prove
 
 [VacancyReduction](core/VacancyReduction.lean) proves

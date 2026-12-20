@@ -69,7 +69,8 @@ def replay(work, checkout):
                  'RimSites', 'CommonRings', 'FourGeometry', 'AfterFlip',
                  'FourPairs', 'FourPath', 'FourSquare', 'FourStar',
                  'HighRealized', 'FourReduction', 'PairPentagons',
-                 'StripGeometry', 'StripBridge', 'ReducedRows', 'DoubleStrip']:
+                 'StripGeometry', 'StripBridge', 'ReducedRows', 'DoubleStrip',
+                 'RootWords', 'SingleRoot']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -94,6 +95,8 @@ def replay(work, checkout):
             raise ValueError('missing audit for three_from_layouts')
         if name == 'DoubleStrip' and ".three_local' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for three_local')
+        if name == 'SingleRoot' and ".single_root' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for single_root')
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
             raise ValueError('missing audit for remaining')
         if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:
