@@ -83,6 +83,26 @@ excludes zero or one residual unit by comparing cut areas modulo three.
 `Realized.rhombus_three`. They require local coordinate charts on the
 exchanged faces together with the strip model and local placements.
 
+[FlipPairing](core/FlipPairing.lean) supplies the side permutation for
+the exchanged faces. [BoundaryHeading](core/BoundaryHeading.lean)
+aligns the triangle and rhombus panels with their wall sectors.
+
+For the original mesh, [CutTranslation](core/CutTranslation.lean) and
+[CutAtlas](core/CutAtlas.lean) construct matching unit triangles off any
+connected cut through the defects. [CutArea](core/CutArea.lean) through
+[CutSpokes](core/CutSpokes.lean) derive closure and signed area, and read
+leg directions from counts of sectors between exposed sides.
+[PanelDevelopment](core/PanelDevelopment.lean) proves the exterior walk
+identities for the two panel orders, using the site counts and Euler.
+
+[RootClassification](core/RootClassification.lean) now gives the
+single-root classification on the actual mesh, provided it has a
+[Pattern](core/RootPattern.lean) of ordered spokes. This remaining
+combinatorial input involves only edge incidences and sector counts.
+It requires finding a cut into the paired paths with the prescribed
+turns. For such a cut a root of excess three is impossible, and a root
+of excess two has both degree-five terminals as neighbors.
+
 ### What remains to prove
 
 [VacancyReduction](core/VacancyReduction.lean) proves

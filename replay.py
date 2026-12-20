@@ -71,7 +71,8 @@ def replay(work, checkout):
                  'HighRealized', 'FourReduction', 'PairPentagons',
                  'StripGeometry', 'StripBridge', 'ReducedRows', 'DoubleStrip',
                  'RootWords', 'SingleRoot',
-                 'MeshExact', 'MeshTransport', 'MeshHeading', 'CutFlow', 'FlipDeficit', 'FlipAtlas']:
+                 'MeshExact', 'MeshTransport', 'MeshHeading', 'CutFlow', 'FlipDeficit', 'FlipAtlas',
+                 'FlipPairing', 'BoundaryHeading', 'CutTranslation', 'CutAtlas', 'CutArea', 'CutFan', 'CutWalk', 'CutSpokes', 'RootPattern', 'RootClassification', 'PanelDevelopment']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -104,6 +105,16 @@ def replay(work, checkout):
             raise ValueError('missing audit for orient_cut')
         if name == 'FlipAtlas' and ".triangle_three' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for triangle_three')
+        if name == 'FlipPairing' and ".attached_area' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for attached_area')
+        if name == 'BoundaryHeading' and ".rho_boundary' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for rho_boundary')
+        if name == 'CutAtlas' and ".develop' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for develop')
+        if name == 'RootClassification' and ".classify' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for classify')
+        if name == 'PanelDevelopment' and ".rhombus_walk' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for rhombus_walk')
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
             raise ValueError('missing audit for remaining')
         if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:
