@@ -74,7 +74,8 @@ def replay(work, checkout):
                  'MeshExact', 'MeshTransport', 'MeshHeading', 'CutFlow', 'FlipDeficit', 'FlipAtlas',
                  'FlipPairing', 'BoundaryHeading', 'CutTranslation', 'CutAtlas', 'CutArea', 'CutFan', 'CutWalk', 'CutSpokes', 'RootPattern', 'RootClassification', 'PanelDevelopment',
                  'MeshPath', 'BankPotential', 'BankMass', 'BankRotation', 'LongChart', 'TiltOrientation', 'FlipTilt', 'ChainLift', 'TiltBound', 'PanelMesh', 'DevelopedPacking', 'DevelopedReduction',
-                 'Extremal', 'ActiveRank', 'ExtremalBridge', 'WallDeficit', 'ContactAssembly']:
+                 'Extremal', 'ActiveRank', 'ExtremalBridge', 'WallDeficit', 'ContactAssembly',
+                 'FrozenContacts', 'PackingLimit', 'Velocity', 'Tangent', 'LimitContacts', 'StaticLimit', 'Component', 'ContactDeveloped']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -128,7 +129,15 @@ def replay(work, checkout):
         checks = {'Extremal': 'Extremal.main', 'ActiveRank': 'Active.subset_count',
                   'ExtremalBridge': 'Extremal.reduce_to_contacts',
                   'WallDeficit': 'Normalized.deficit_bounds',
-                  'ContactAssembly': 'Extremal.reduce_to_scales'}
+                  'ContactAssembly': 'Extremal.reduce_to_scales',
+                  'FrozenContacts': 'Extremal.frozen_of_failure',
+                  'PackingLimit': 'packing_limit',
+                  'Velocity': 'velocity_limit',
+                  'Tangent': 'tangent_contacts',
+                  'LimitContacts': 'Extremal.Frozen.test',
+                  'StaticLimit': 'Extremal.reduce_to_static',
+                  'Component': 'Active.component_wall_count',
+                  'ContactDeveloped': 'Extremal.reduce_to_critical_meshes'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

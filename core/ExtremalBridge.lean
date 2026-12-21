@@ -17,7 +17,7 @@ theorem full_bound : H1 := by
   have hdvd : 2 ∣ k * (k + 1) := (Nat.even_mul_succ_self k).two_dvd
   have hcast : 2 * ((k * (k + 1) / 2 : ℕ) : ℝ) = (k : ℝ) * ((k : ℝ) + 1) := by
     exact_mod_cast Nat.mul_div_cancel' hdvd
-  have hkr : (5 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkr : (6 : ℝ) ≤ k := by exact_mod_cast hk
   by_contra! ht
   have hv : 0 < ((k:ℝ)-1-(a/2-Real.sqrt 3))*((k:ℝ)+2+(a/2-Real.sqrt 3)) :=
     mul_pos (by linarith) (by linarith)
@@ -27,7 +27,7 @@ theorem full_bound : H1 := by
 /-- The remaining exclusion can assume the incidence inequality on
 every subset of points outside the three corners. -/
 def CountedExclusion : Prop :=
-  ∀ k : ℕ, 5 ≤ k → ∀ B : ℕ, ∃ n : ℕ, B < n ∧
+  ∀ k : ℕ, 6 ≤ k → ∀ B : ℕ, ∃ n : ℕ, B < n ∧
     let L := (k : ℝ) - 1 - 1 / n
     ¬ ∃ x y : Fin (k*(k+1)/2-1) → ℝ,
       (∀ i, 0 ≤ y i ∧ y i ≤ Real.sqrt 3 * x i ∧ y i ≤ Real.sqrt 3 * (L - x i)) ∧

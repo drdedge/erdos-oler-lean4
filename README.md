@@ -9,8 +9,8 @@ Standalone clean-room formalization and verification bundle based on G. Wang, J.
 
 [Extremal](core/Extremal.lean) contains the strengthened version of
 [the R3 reduction](https://github.com/lefttosolve2/open-math-agents/pull/329006).
-It proves the cases of five and nine circles and reduces the rest to
-k ≥ 5. Earlier modules still use the original R3 names and numbering.
+It proves the cases of five, nine and [fourteen circles](Fourteen.md). The remaining cases start at
+k ≥ 6. Earlier modules still use the original R3 names and numbering.
 The newer version lives in the nested namespace `Extremal`.
 
 At normalized side length k − 1 − 1/n, hold the three corners fixed and
@@ -32,6 +32,18 @@ exclusion. [ContactAssembly](core/ContactAssembly.lean) combines this
 with the [wall loss bounds](core/WallDeficit.lean). For each fixed k,
 one unbounded set of denominators suffices for both container shapes.
 Constructing the required assemblies remains open.
+
+[StaticLimit](core/StaticLimit.lean) gives another route. For each fixed k,
+a counterexample would yield a single finite configuration at side k − 1.
+Along a subsequence, the same walls and pairs stay in contact. These
+marked contacts count toward the rank bound and impose equalities on
+the limiting velocity. Contacts that appear only at the limit impose
+inequalities. The normalized rate of change of the side can be zero.
+Excluding all such configurations would suffice, but remains open.
+
+[Component](core/Component.lean) gives additional wall constraints on
+components without contacts to pinned vertices. [ContactDeveloped](core/ContactDeveloped.lean)
+carries the extremal hypotheses into the two developed mesh cases.
 
 ## Verified progress on the remaining case
 

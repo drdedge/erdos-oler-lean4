@@ -8,7 +8,7 @@ namespace OMA.R_wp_erdos_oler_conjecture_R1_H3_R3.Extremal
 open ErdosOlerCore.Exterior Normalized
 
 structure Critical {m : ℕ} {L : ℝ} (k n : ℕ) (P : Normalized m L) : Prop where
-  large : 5 ≤ k
+  large : 6 ≤ k
   size : m = k*(k+1)/2-1
   denom : 4 < n
   side : L = (k:ℝ)-1-1/n
@@ -30,7 +30,7 @@ def AtScale (k n : ℕ) : Prop :=
       Fintype.card Q.Copies + 1 = k^2 → (∀ b, (Q.outsideWall b).strip.card = k) →
       Assembly Q.Copies (2*L^2) (4*L))
 
-theorem reduce_to_scales (h : ∀ k : ℕ, 5 ≤ k → ∀ B : ℕ, ∃ n : ℕ, B < n ∧ AtScale k n) :
+theorem reduce_to_scales (h : ∀ k : ℕ, 6 ≤ k → ∀ B : ℕ, ∃ n : ℕ, B < n ∧ AtScale k n) :
     OMA.R_wp_erdos_oler_conjecture_R1.H3 := by
   apply reduce_to_contacts
   intro k hk B
