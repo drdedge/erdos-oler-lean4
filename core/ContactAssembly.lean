@@ -30,16 +30,17 @@ def AtScale (k n : ℕ) : Prop :=
       Fintype.card Q.Copies + 1 = k^2 → (∀ b, (Q.outsideWall b).strip.card = k) →
       Assembly Q.Copies (2*L^2) (4*L))
 
-theorem reduce_to_scales (h : ∀ k : ℕ, 6 ≤ k → ∀ B : ℕ, ∃ n : ℕ, B < n ∧ AtScale k n) :
-    OMA.R_wp_erdos_oler_conjecture_R1.H3 := by
-  apply reduce_to_contacts
-  intro k hk B
-  obtain ⟨n,hn,ha⟩ := h k hk (max 4 B)
+theorem side_of_assembly (k : ℕ) (hk : 6 ≤ k)
+    (h : ∀ B : ℕ, ∃ n : ℕ, B < n ∧ AtScale k n) : SideBound k := by
+  apply side_of_scale full_bound k (by omega)
+  intro _ B
+  obtain ⟨n,hn,ha⟩ := h (max 4 B)
   have hn4 : 4 < n := lt_of_le_of_lt (le_max_left _ _) hn
   have hr : (4:ℝ) < n := by exact_mod_cast hn4
   refine ⟨n,lt_of_le_of_lt (le_max_right _ _) hn,?_⟩
   intro L
-  rintro ⟨x,y,hi,hs,ht,p,q,r,hp,hp',hq,hq',hrx,hry,hpeak,hcount⟩
+  rintro ⟨x,y,hi,hs,ht,p,q,r,hp,hp',hq,hq',hrx,hry,hpeak⟩
+  have hcount := fun S hh => Active.subset_count hpeak (S := S) hh
   have hk4 : 4 ≤ k := by omega
   have kr : (4:ℝ) ≤ k := by exact_mod_cast hk4
   have hsmall : (k:ℝ)-1-L < 1/4 := by
@@ -64,5 +65,13 @@ theorem reduce_to_scales (h : ∀ k : ℕ, 6 ≤ k → ∀ B : ℕ, ∃ n : ℕ,
     nlinarith only [hb, hc, mul_pos (sub_pos.mpr lt)
       (show 0 < (k : ℝ) + (L+1) by linarith)]
 
+#print axioms side_of_assembly
+
+theorem reduce_to_scales (h : ∀ k : ℕ, 6 ≤ k → ∀ B : ℕ, ∃ n : ℕ, B < n ∧ AtScale k n) :
+    OMA.R_wp_erdos_oler_conjecture_R1.H3 := by
+  intro k hk
+  by_cases big : 6 ≤ k
+  · exact side_of_assembly k big (h k big)
+  exact side_of_scale full_bound k hk (fun h6 => (big h6).elim)
 #print axioms reduce_to_scales
 end OMA.R_wp_erdos_oler_conjecture_R1_H3_R3.Extremal

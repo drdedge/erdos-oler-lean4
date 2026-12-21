@@ -33,8 +33,8 @@ def H1 : Prop :=
 
 /-- It suffices to exclude the normalized configuration for an unbounded
 set of integer denominators at each k. -/
-def H2 : Prop :=
-  ∀ k : ℕ, 6 ≤ k → ∀ B : ℕ, ∃ n : ℕ, B < n ∧
+def ScaleExclusion (k : ℕ) : Prop :=
+  ∀ B : ℕ, ∃ n : ℕ, B < n ∧
     let L := (k : ℝ) - 1 - 1 / n
     ¬ ∃ x y : Fin (k*(k+1)/2-1) → ℝ,
       (∀ i, 0 ≤ y i ∧ y i ≤ Real.sqrt 3 * x i ∧ y i ≤ Real.sqrt 3 * (L - x i)) ∧
@@ -1728,9 +1728,15 @@ lemma normalized_sat (full : H1) {k : ℕ} (hk : 6 ≤ k) {L : ℝ} (hL : 0 < L)
   exact ⟨i,by nlinarith only [hi,metric u v (x i) (y i),
     dist_nonneg (x := p u v) (y := p (x i) (y i))]⟩
 
+def H2 : Prop := ∀ k : ℕ, 6 ≤ k → ScaleExclusion k
+
+def SideBound (k : ℕ) : Prop :=
+  ∀ a : ℝ, 0 ≤ a → Packs (k*(k+1)/2-1) a → 2*((k:ℝ)-1)+2*Real.sqrt 3 ≤ a
+
 set_option maxHeartbeats 900000 in
-theorem main : H1 → H2 → OMA.R_wp_erdos_oler_conjecture_R1.H3 := by
-  intro full exclude k hk a ha hp
+theorem side_of_scale (full : H1) (k : ℕ) (hk : 3 ≤ k)
+    (exclude : 6 ≤ k → ScaleExclusion k) : SideBound k := by
+  intro a ha hp
   rcases eq_or_lt_of_le hk with rfl | hk4
   · have := five_circles a ha (by simpa using hp)
     norm_num
@@ -1750,7 +1756,7 @@ theorem main : H1 → H2 → OMA.R_wp_erdos_oler_conjecture_R1.H3 := by
   let t := 2 * ((k : ℝ) - 1) + 2 * Real.sqrt 3
   have hgap : 0 < t - a := sub_pos.mpr hlt
   obtain ⟨B,hB⟩ := exists_nat_gt (2 / (t-a))
-  obtain ⟨n,hn,hno⟩ := exclude k hk4 (max B 4)
+  obtain ⟨n,hn,hno⟩ := exclude hk4 (max B 4)
   have hn4 : (4 : ℝ) < n := by exact_mod_cast (show 4 < n by omega)
   have hn0 : (0 : ℝ) < n := by linarith
   have hnr : (B : ℝ) < n := by exact_mod_cast (show B < n by omega)
@@ -1833,5 +1839,8 @@ theorem main : H1 → H2 → OMA.R_wp_erdos_oler_conjecture_R1.H3 := by
   exact hfix i h
 
 #print axioms fourteen_circles
+theorem main (full : H1) (exclude : H2) : OMA.R_wp_erdos_oler_conjecture_R1.H3 :=
+  fun k hk => side_of_scale full k hk (exclude k)
+#print axioms side_of_scale
 #print axioms main
 end OMA.R_wp_erdos_oler_conjecture_R1_H3_R3.Extremal

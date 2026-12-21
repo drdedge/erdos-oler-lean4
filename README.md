@@ -5,6 +5,21 @@ Standalone clean-room formalization and verification bundle based on G. Wang, J.
 
 ---
 
+## Least counterexample and translated windows
+
+[LeastFailure](core/LeastFailure.lean) selects one least failing index and a convergent
+critical sequence at that index. At **every finite scale**, write the three
+oblique coordinates as u, v, w with sum L. For any thresholds a+b+c=1,
+at least k+1 labels satisfy u<a or v<b or w<c. [StripCount](core/StripCount.lean)
+also handles a+b+c=k−j for smaller j ≥ 2, giving T(k)−T(j)+1 labels.
+The proof uses the translated-window idea from [@zxcipo753, #286895](https://github.com/lefttosolve2/open-math-agents/pull/286895)
+directly on real packings. Strict membership need not persist in the limit.
+
+[SiblingBridge](core/SiblingBridge.lean) checks the nine-circle obligation of
+[@zxcipo753, #289059](https://github.com/lefttosolve2/open-math-agents/pull/289059)
+and reduces the other to k ≥ 6. Credit to that author for the earlier
+five-circle argument and shared coordinate lemmas. Neither pending PR is imported.
+
 ## Conditional root replay
 
 The original equality is still open in this development. The final
