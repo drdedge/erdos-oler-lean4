@@ -84,7 +84,12 @@ def replay(work, checkout):
                  'GridCount',
                  'LatticeMap',
                  'OffGrid',
-                 'RadialLimit']:
+                 'RadialLimit',
+                 'Noncrystal',
+                 'Propagation',
+                 'WallLattice',
+                 'LatticeCommon',
+                 'Islands']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -155,7 +160,12 @@ def replay(work, checkout):
                   'GridCount': 'Extremal.one_vacancy',
                   'LatticeMap': 'Extremal.LimitTest.noGrid',
                   'OffGrid': 'Extremal.LimitTest.off_grid',
-                  'RadialLimit': 'Extremal.Frozen.radial'}
+                  'RadialLimit': 'Extremal.Frozen.radial',
+                  'Noncrystal': 'Extremal.LimitTest.noncrystal',
+                  'Propagation': 'Extremal.lattice_third',
+                  'WallLattice': 'Extremal.lattice_wall',
+                  'LatticeCommon': 'Extremal.lattice_common',
+                  'Islands': 'Extremal.LimitTest.corners'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

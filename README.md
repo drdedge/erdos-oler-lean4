@@ -79,6 +79,13 @@ at least one limiting site is off the grid, for every k ≥ 6.
 [RadialLimit](core/RadialLimit.lean) preserves the outward step at the
 limit using only recurring contacts, even when a site newly hits a wall.
 
+[Noncrystal](core/Noncrystal.lean) removes the bounds on lattice indices.
+[Propagation](core/Propagation.lean) and [LatticeCommon](core/LatticeCommon.lean)
+show that two distinct lattice neighbours at unit distance from a site
+force the site onto the lattice. On a wall, [one such neighbour suffices](core/WallLattice.lean).
+[Islands](core/Islands.lean) defines the set of all off-lattice labels
+and excludes them from the three corners.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
