@@ -111,7 +111,9 @@ def replay(work, checkout):
                  'FaceCore',
                  'Capacity',
                  'VacantCore',
-                 'VacancyReductionFinal']:
+                 'VacancyReductionFinal',
+                 'UniformSeven',
+                 'Approximation']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -209,7 +211,9 @@ def replay(work, checkout):
                   'FaceCore': 'Extremal.prune_faces',
                   'Capacity': 'Extremal.LimitTest.face_capacity',
                   'VacantCore': 'Extremal.LimitTest.vacant_core',
-                  'VacancyReductionFinal': 'Extremal.reduce_to_vacancies'}
+                  'VacancyReductionFinal': 'Extremal.reduce_to_vacancies',
+                  'UniformSeven': 'Extremal.uniform_seven_of_failure',
+                  'Approximation': 'Extremal.reduce_to_six_exceptions'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

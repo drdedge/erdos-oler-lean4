@@ -132,6 +132,18 @@ uses at least eight vacancies, each incident to two through five faces.
 [The resulting reduction](core/VacancyReductionFinal.lean) retains the
 velocity, rank and contact constraints. Excluding this family is open.
 
+## A finite approximation target
+
+[UniformSeven](core/UniformSeven.lean) gives a fixed positive squared
+distance and seven fixed labels separated from the entire lattice along
+a sequence of critical packings approaching the limiting length.
+Consequently [Approximation](core/Approximation.lean) reduces R1.H3 to
+the following sufficient statement. For each fixed k and every positive
+tolerance, every sufficiently late critical packing is within that
+squared-distance tolerance of the lattice except for at most six labels.
+The exceptions may depend on the packing. This approximation statement
+remains open.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
