@@ -55,3 +55,17 @@ assert len(adj)==24 and min(adj)>1
 assert any(distance2(position(f),position(g))<1
            for f,g in combinations(F,2) if len(f & g)==1)
 print(len(vertices),len(F),len(adj),min(adj))
+
+# Remove a bridge if an end has both a unique face and a unique apex.
+# The remaining nonempty family contradicts the necessary mixed_leaf condition.
+from collections import Counter
+E = [((i, next(iter(f-g))), (j, next(iter(g-f))))
+     for i,f in enumerate(F) for j,g in enumerate(F) if i < j and len(f & g) == 2]
+while True:
+    counts = Counter(v for pair in E for end in pair for v in end)
+    core = [p for p in E if all(any(counts[v] > 1 for v in end) for end in p)]
+    if len(core) == len(E):
+        break
+    E = core
+assert len(E) == 20
+print("Bridges remaining after mixed peeling:", len(E))

@@ -182,7 +182,11 @@ def replay(work, checkout):
                  'ProperWindow',
                  'StripCount',
                  'LeastFailure',
-                 'SiblingBridge']:
+                 'SiblingBridge',
+                 'Apex',
+                 'Mixed',
+                 'SupportSpread',
+                 'StripGap']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
@@ -303,7 +307,11 @@ def replay(work, checkout):
                   'ProperWindow': 'Extremal.proper_window',
                   'StripCount': 'Extremal.coupled_strip_count',
                   'LeastFailure': 'Extremal.frozen_strips',
-                  'SiblingBridge': 'h2_iff'}
+                  'SiblingBridge': 'h2_iff',
+                  'Apex': 'Extremal.unit_share',
+                  'Mixed': 'Extremal.mixed_leaf',
+                  'SupportSpread': 'Extremal.Frozen.support_tangent',
+                  'StripGap': 'Normalized.Wall.forced_gap'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

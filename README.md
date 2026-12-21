@@ -20,6 +20,18 @@ directly on real packings. Strict membership need not persist in the limit.
 and reduces the other to k ≥ 6. Credit to that author for the earlier
 five-circle argument and shared coordinate lemmas. Neither pending PR is imported.
 
+[SupportSpread](core/SupportSpread.lean) preserves a supporting triple
+along a subsequence. When its span is tight the first-order variation
+is nonnegative. [StripGap](core/StripGap.lean) forces a projected gap
+greater than one under the smaller-case bound and the wall hypotheses.
+The distinct-gap count requires a full wall and total loss below one.
+
+[Mixed](core/Mixed.lean) proves that every nonempty family of bridges has
+an endpoint with both a unique face and a unique opposite lattice vertex.
+The exact check in forest_obstruction.py leaves 20 bridges after peeling,
+so this particular 44-cell example fails the new test. Exclusion of all
+possible families remains open.
+
 ## Conditional root replay
 
 The original equality is still open in this development. The final
