@@ -52,6 +52,8 @@ deficits approaching zero.
 from paired cuts using signed area and displacement. The requisite cut
 data and placement hypotheses have yet to be proved in general.
 
+At criticality each raised wall site below height 1/4 has two unit links (TwoSupports). MixedBanks and MixedRouting reduce the developed-cut argument to incidence and sector hypotheses. Their existence in general remains open.
+
 ## Extremal packings and contacts
 
 [Extremal](core/Extremal.lean) contains the strengthened version of

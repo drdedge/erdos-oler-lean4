@@ -175,7 +175,10 @@ def replay(work, checkout):
                  'MeshMass',
                  'MassShortfall',
                  'WallDescent',
-                 'MixedAll']:
+                 'MixedAll',
+                 'TwoSupports',
+                 'MixedBanks',
+                 'MixedRouting']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
@@ -289,7 +292,10 @@ def replay(work, checkout):
                   'MeshMass': 'Normalized.reflected_mass',
                   'MassShortfall': 'Normalized.simultaneous_deficit',
                   'WallDescent': 'Normalized.Wall.pin_between',
-                  'MixedAll': 'Developed.three_of_cuts'}
+                  'MixedAll': 'Developed.three_of_cuts',
+                  'TwoSupports': 'Normalized.Wall.both_links',
+                  'MixedBanks': 'Ray.read',
+                  'MixedRouting': 'Developed.touch_of_routes'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
