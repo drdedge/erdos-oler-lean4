@@ -60,6 +60,15 @@ a pin or wall. Each step gains at least one unit of squared radius.
 contacts on each side by k − 1 via injectivity of the floor function
 on the arclength coordinates.
 
+[RadialSharp](core/RadialSharp.lean) improves the path bound to five steps
+when all three corners are pinned. An induced tree on s interior unpinned
+sites has at least s + 1 outgoing contacts.
+
+[TriVel](core/TriVel.lean) uses projections along the three lattice
+directions. On the triangular grid with one noncorner site deleted,
+the wall, pin and unit-contact constraints force every velocity and the
+normalized side deficit to vanish. This includes boundary vacancies.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
