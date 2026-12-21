@@ -86,6 +86,22 @@ force the site onto the lattice. On a wall, [one such neighbour suffices](core/W
 [Islands](core/Islands.lean) defines the set of all off-lattice labels
 and excludes them from the three corners.
 
+## Remaining off-lattice configurations
+
+[Residual](core/Residual.lean) proves that a failure of R1.H3 would
+produce a limiting configuration with **at least three off-lattice sites**.
+Each has at most one marked wall or lattice-neighbour constraint in total.
+The rank bound then forces at least as many marked internal contacts as
+off-lattice sites. Iteratively deleting vertices of degree below two leaves
+a nonempty subset of at least three sites, each with two or more contacts
+inside the subset. Only contacts recurring before the limit count.
+
+The proof combines [external row counting](core/ExternalRows.lean),
+[the geometric bound](core/IslandCount.lean) and [finite pruning](core/ThreeOff.lean).
+The remaining obligation is to exclude DefectTest for all k ≥ 6. The
+reduction gives necessary conditions and does not establish that such
+configurations can occur.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
