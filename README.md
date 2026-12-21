@@ -69,6 +69,16 @@ directions. On the triangular grid with one noncorner site deleted,
 the wall, pin and unit-contact constraints force every velocity and the
 normalized side deficit to vanish. This includes boundary vacancies.
 
+[GridCount](core/GridCount.lean), [LatticeMap](core/LatticeMap.lean) and
+[OffGrid](core/OffGrid.lean) connect this calculation to the limit test.
+If all labels were grid sites, separation and counting would leave exactly
+one vacancy. The three pinned corners force it away from the corners.
+The projected velocities then vanish, contradicting normalization. Hence
+at least one limiting site is off the grid, for every k ≥ 6.
+
+[RadialLimit](core/RadialLimit.lean) preserves the outward step at the
+limit using only recurring contacts, even when a site newly hits a wall.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
