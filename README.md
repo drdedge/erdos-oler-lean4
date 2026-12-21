@@ -109,6 +109,14 @@ most s + 1 vacant grid sites. [Cells](core/Cells.lean) defines elementary
 triangles. [Tip](core/Tip.lean) and [CellExtrema](core/CellExtrema.lean)
 control the number of incident triangles at a unique coordinate extremum.
 
+[GridNear](core/GridNear.lean) places each off-grid site in an elementary
+triangle. Every vertex is strictly within one unit, and no second site
+can share the triangle. Thus [VacancyFaces](core/VacancyFaces.lean)
+assigns distinct triangles with vacant vertices. [SmallCells](core/SmallCells.lean)
+shows that up to six vacancies support at most two fewer triangles than
+vacancies if any triangle is present. [SixSites](core/SixSites.lean)
+therefore excludes one to five off-grid sites.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
