@@ -18,6 +18,8 @@ SOURCES = {
         '081fd03fa31c8a2fecab4db163afd18fa473b7b191129678b2eb3338177ae510',
     'proofs/wp-erdos-oler-conjecture.R1.H1.lean':
         '15ff495037ad135cc56b005fa1b475fcb99db9369ef2472e9a4fc253c12e0f9b',
+    'proofs/wp-erdos-oler-conjecture.R1.H2.lean':
+        'd05681a2ec9536780a09feda0ceabda3203313a3d90d37d76419604cdb1c809e',
 }
 
 
@@ -32,8 +34,52 @@ def fetch(path, checkout):
     return data.decode()
 
 
+ROOT_AUDITS = ('OMA.twoCircle', 'OMA.R_wp_erdos_oler_conjecture_R1.finish_root',
+               'root_from_vacancies', 'root_from_six_exceptions')
+
+
+def conditional_unit(statement, reduction, two):
+    """Use the pinned statement's type, not the declaration of the conjecture."""
+    header = 'theorem main : '
+    placeholder = 'type_of% @OMA.S_wp_erdos_oler_conjecture.main'
+    target = statement.split(header, 1)[1].split(' := by', 1)[0]
+    parent = reduction.split(header, 1)[1]
+    if parent.count(placeholder) != 1 or two.count('theorem OMA.solution :') != 1:
+        raise ValueError('unexpected declaration')
+    parent = parent.replace(placeholder, target)
+    two = two.split('import Mathlib', 1)[1].replace('theorem OMA.solution :', 'theorem OMA.twoCircle :')
+    return f'''import VacancyReductionFinal
+import Approximation
+import Oler
+{two}
+#print axioms OMA.twoCircle
+namespace OMA.R_wp_erdos_oler_conjecture_R1
+theorem finish_root : {parent}
+#print axioms OMA.R_wp_erdos_oler_conjecture_R1.finish_root
+
+open OMA.R_wp_erdos_oler_conjecture_R1_H3_R3.Extremal
+
+theorem root_from_vacancies (h : ∀ k m, ¬ VacancyTest k m) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_vacancies h)
+#print axioms root_from_vacancies
+
+theorem root_from_six_exceptions (h : SixExceptions) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_six_exceptions h)
+#print axioms root_from_six_exceptions
+'''
+
+
+def audit_roots(log):
+    for name in ROOT_AUDITS:
+        audit = re.search("'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
+        if not audit or {x.strip() for x in audit[1].split(',')} - {'propext','Classical.choice','Quot.sound'}:
+            raise ValueError('missing or invalid audit for ' + name)
+
+
 def replay(work, checkout):
-    statement, reduction, oler = [fetch(p, checkout) for p in SOURCES]
+    statement, reduction, oler, two = [fetch(p, checkout) for p in SOURCES]
     # Retain definitions only, before the conjecture declaration and before
     # the parent theorem whose type refers to the conjecture.
     s = 'OMAStatements/S_wp_erdos_oler_conjecture'
@@ -113,8 +159,12 @@ def replay(work, checkout):
                  'VacantCore',
                  'VacancyReductionFinal',
                  'UniformSeven',
-                 'Approximation']:
+                 'Approximation',
+                 'FaceForest',
+                 'CellForest',
+                 'OccupiedForest']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
+    units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
     for name, src in units.items():
@@ -127,6 +177,8 @@ def replay(work, checkout):
                            stderr=subprocess.STDOUT)
         print(p.stdout, end='', flush=True)
         p.check_returncode()
+        if name == 'ConditionalRoot':
+            audit_roots(p.stdout)
         if 'warning:' in p.stdout:
             raise ValueError('Lean warning in ' + name)
         for deps in re.findall(r'depends on axioms: \[([^\]]*)\]', p.stdout):
@@ -213,7 +265,10 @@ def replay(work, checkout):
                   'VacantCore': 'Extremal.LimitTest.vacant_core',
                   'VacancyReductionFinal': 'Extremal.reduce_to_vacancies',
                   'UniformSeven': 'Extremal.uniform_seven_of_failure',
-                  'Approximation': 'Extremal.reduce_to_six_exceptions'}
+                  'Approximation': 'Extremal.reduce_to_six_exceptions',
+                  'FaceForest': 'Extremal.FacePosition.adjacent',
+                  'CellForest': 'Extremal.bridge_count',
+                  'OccupiedForest': 'Extremal.occupied_forest'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

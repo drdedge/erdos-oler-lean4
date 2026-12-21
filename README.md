@@ -5,6 +5,32 @@ Standalone clean-room formalization and verification bundle based on G. Wang, J.
 
 ---
 
+## Conditional root replay
+
+The original equality is still open in this development. The final
+ConditionalRoot unit in [replay.py](replay.py) checks two routes to that
+exact equality. Each route needs one additional proof, either SixExceptions
+or the exclusion of all VacancyTest configurations. It uses pinned
+[H1](https://github.com/lefttosolve2/open-math-agents/pull/269695)
+and [H2](https://github.com/lefttosolve2/open-math-agents/pull/179719)
+and the original R1 implication. The conjecture declaration is excluded.
+The target type is read from the pinned statement, and the compiled unit
+audits both resulting theorems.
+
+## Face adjacency
+
+[FaceForest](core/FaceForest.lean) assigns boundary sites to upward
+triangles. Each shared side consumes strictly more than one unit of
+combined opposite barycentric weight. [CellForest](core/CellForest.lean)
+counts each weight at most once. [OccupiedForest](core/OccupiedForest.lean)
+then gives fewer shared sides than faces for every nonempty subfamily.
+
+This test alone cannot close the problem. Run
+`python3 -IBS forest_obstruction.py` to check a 44-face family on 45 vertices
+that passes all 24 shared-side distance checks but fails separation for a
+pair meeting only at a vertex. The `--control` variant moves all centres
+to face centroids and must fail the shared-side test.
+
 ## Extremal packings and contacts
 
 [Extremal](core/Extremal.lean) contains the strengthened version of
