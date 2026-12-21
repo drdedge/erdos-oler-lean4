@@ -73,7 +73,8 @@ def replay(work, checkout):
                  'RootWords', 'SingleRoot',
                  'MeshExact', 'MeshTransport', 'MeshHeading', 'CutFlow', 'FlipDeficit', 'FlipAtlas',
                  'FlipPairing', 'BoundaryHeading', 'CutTranslation', 'CutAtlas', 'CutArea', 'CutFan', 'CutWalk', 'CutSpokes', 'RootPattern', 'RootClassification', 'PanelDevelopment',
-                 'MeshPath', 'BankPotential', 'BankMass', 'BankRotation', 'LongChart', 'TiltOrientation', 'FlipTilt', 'ChainLift', 'TiltBound', 'PanelMesh', 'DevelopedPacking', 'DevelopedReduction']:
+                 'MeshPath', 'BankPotential', 'BankMass', 'BankRotation', 'LongChart', 'TiltOrientation', 'FlipTilt', 'ChainLift', 'TiltBound', 'PanelMesh', 'DevelopedPacking', 'DevelopedReduction',
+                 'Extremal', 'ActiveRank', 'ExtremalBridge', 'WallDeficit', 'ContactAssembly']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -124,6 +125,12 @@ def replay(work, checkout):
             raise ValueError('missing audit for reflected_developed')
         if name == 'DevelopedReduction' and ".reduce_to_developed' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for reduce_to_developed')
+        checks = {'Extremal': 'Extremal.main', 'ActiveRank': 'Active.subset_count',
+                  'ExtremalBridge': 'Extremal.reduce_to_contacts',
+                  'WallDeficit': 'Normalized.deficit_bounds',
+                  'ContactAssembly': 'Extremal.reduce_to_scales'}
+        if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
             raise ValueError('missing audit for remaining')
         if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:

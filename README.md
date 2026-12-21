@@ -1,9 +1,37 @@
 # `wp-erdos-oler-conjecture.R1.H3` — Clean-Room LTS Lean 4 Reduction & Core Formalization
 
 Author: David S. Edgeley (ORCID: 0009-0005-9120-0802). License: MIT.
-Standalone clean-room formalization and verification bundle based on X. Zeng, arXiv:2612.21789v1 (Dec 2026).
+Standalone clean-room formalization and verification bundle based on G. Wang, J. Yue and X. Zeng, arXiv:2612.21789v1 (Dec 2026).
 
 ---
+
+## Extremal packings and contacts
+
+[Extremal](core/Extremal.lean) contains the strengthened version of
+[the R3 reduction](https://github.com/lefttosolve2/open-math-agents/pull/329006).
+It proves the cases of five and nine circles and reduces the rest to
+k ≥ 5. Earlier modules still use the original R3 names and numbering.
+The newer version lives in the nested namespace `Extremal`.
+
+At normalized side length k − 1 − 1/n, hold the three corners fixed and
+maximize the sum of squared distances from the centroid. Every nonzero
+velocity satisfying the linearized inequalities at all active walls and
+unit contacts must strictly decrease that sum to first order. Otherwise
+a sufficiently short step would improve it by strict convexity.
+
+[ActiveRank](core/ActiveRank.lean) tests velocities supported on any
+subset of the unpinned centres. The linear map of active constraints is
+injective since a nonzero kernel vector and its negative cannot both
+decrease the objective. Hence a subset of size s has at least 2s active
+wall incidences and incident unit contacts in total. A contact internal
+to the subset counts just once.
+
+[ExtremalBridge](core/ExtremalBridge.lean) proves the full triangular
+number bound using the Oler proof and requires only the contact-constrained
+exclusion. [ContactAssembly](core/ContactAssembly.lean) combines this
+with the [wall loss bounds](core/WallDeficit.lean). For each fixed k,
+one unbounded set of denominators suffices for both container shapes.
+Constructing the required assemblies remains open.
 
 ## Verified progress on the remaining case
 
