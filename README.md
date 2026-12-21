@@ -123,6 +123,15 @@ centres would then lie strictly inside its open unit disk. [OpenDisk](core/OpenD
 allows at most five unit-separated points there. [SevenSites](core/SevenSites.lean)
 therefore forces at least seven off-grid sites whenever there is one.
 
+[FaceCore](core/FaceCore.lean) repeatedly removes a vacant vertex incident
+to at most one selected face. Each step preserves the inequality that the
+number of vacant vertices exceeds the number of faces by at most one.
+[Capacity](core/Capacity.lean) bounds the number of incident occupied
+faces at each vertex by five. The remaining [subfamily](core/VacantCore.lean)
+uses at least eight vacancies, each incident to two through five faces.
+[The resulting reduction](core/VacancyReductionFinal.lean) retains the
+velocity, rank and contact constraints. Excluding this family is open.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
