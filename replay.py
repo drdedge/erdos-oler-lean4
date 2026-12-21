@@ -200,7 +200,21 @@ def replay(work, checkout):
                  'MixedOrder',
                  'StripRigidity',
                  'DeepMass',
-                 'DeepLimit']:
+                 'DeepLimit',
+                 'Torque',
+                 'SixBounce',
+                 'DirtyCover',
+                 'CleanResidue',
+                 'PinProjection',
+                 'SparsePin',
+                 'AxisBudget',
+                 'AxisPin',
+                 'GapSupport',
+                 'Collapse',
+                 'GapBarrier',
+                 'NearestSlot',
+                 'NearestCapacity',
+                 'ContestedSeam']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
@@ -334,7 +348,21 @@ def replay(work, checkout):
                   'MixedOrder': 'Extremal.mixed_order',
                   'StripRigidity': 'Normalized.Wall.deep_mass',
                   'DeepMass': 'Normalized.deep_simultaneous_deficit',
-                  'DeepLimit': 'Normalized.deep_limit'}
+                  'DeepLimit': 'Normalized.deep_limit',
+                  'Torque': 'Extremal.AllSpreads.torque',
+                  'SixBounce': 'Extremal.LimitTest.six_bounce',
+                  'DirtyCover': 'Extremal.dirty_cover',
+                  'CleanResidue': 'Extremal.clean_zero',
+                  'PinProjection': 'Extremal.projection_pin',
+                  'SparsePin': 'Extremal.LimitTest.sparse_pin',
+                  'AxisBudget': 'Extremal.axis_budget',
+                  'AxisPin': 'Extremal.LimitTest.forest_pin',
+                  'GapSupport': 'Normalized.Wall.outward_high',
+                  'Collapse': 'Extremal.Critical.collapse',
+                  'GapBarrier': 'Normalized.Wall.gap_barrier',
+                  'NearestSlot': 'Extremal.preferred_block',
+                  'NearestCapacity': 'Extremal.preferred_capacity',
+                  'ContestedSeam': 'Extremal.crowded_injective'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

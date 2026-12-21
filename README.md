@@ -32,6 +32,27 @@ The exact check in forest_obstruction.py leaves 20 bridges after peeling,
 so this particular 44-cell example fails the new test. Exclusion of all
 possible families remains open.
 
+## Sparse vacancies and wall motion
+
+Write D = k−1 and let V count vacant lattice sites in a one-vacancy
+limit with off-grid points. [AxisPin](core/AxisPin.lean) proves that
+
+- D > 2(V+1) forces the first-order shortening c to vanish.
+- D > 8(V+1) pins the velocities of all occupied lattice sites outside
+  at most 3(2V+3)² exceptional positions.
+
+[SixBounce](core/SixBounce.lean) uses the six-leg circuit of
+[jrobert1430-cyber, §2 case 3](https://github.com/jrobert1430-cyber/erdos-oler-monovacancy-rigidity/blob/b55cccfc178e05928d2b2ba572b0911517a4a878/paper/main.tex).
+[AxisBudget](core/AxisBudget.lean) counts the residues obstructed by
+vacancies, and [CleanResidue](core/CleanResidue.lean) handles the additive
+projection equations on the others. Off-grid motion and higher-order
+shortening remain possible under these tests.
+
+[Torque](core/Torque.lean) gives a balanced pair of triples at a tight
+subset. [GapBarrier](core/GapBarrier.lean) forces high contacts on
+compressed walls with small lifts. [ContestedSeam](core/ContestedSeam.lean)
+constrains faces whose nearest lattice vertices are contested.
+
 ## Simultaneous first-order tests
 
 [SpreadForest](core/SpreadForest.lean) carries a single velocity sequence
