@@ -35,7 +35,7 @@ def fetch(path, checkout):
 
 
 ROOT_AUDITS = ('OMA.twoCircle', 'OMA.R_wp_erdos_oler_conjecture_R1.finish_root',
-               'root_from_vacancies', 'root_from_forest', 'root_from_six_exceptions')
+               'root_from_vacancies', 'root_from_forest', 'root_from_spread_forest', 'root_from_six_exceptions')
 
 
 def conditional_unit(statement, reduction, two):
@@ -48,7 +48,7 @@ def conditional_unit(statement, reduction, two):
         raise ValueError('unexpected declaration')
     parent = parent.replace(placeholder, target)
     two = two.split('import Mathlib', 1)[1].replace('theorem OMA.solution :', 'theorem OMA.twoCircle :')
-    return f'''import ForestLimit
+    return f'''import SpreadForest
 import Approximation
 import Oler
 {two}
@@ -68,6 +68,11 @@ theorem root_from_forest (h : ∀ k m, ¬ ForestTest k m) : {target} :=
   OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
     (reduce_to_forest h)
 #print axioms root_from_forest
+
+theorem root_from_spread_forest (h : ∀ k m, ¬ SpreadForestTest k m) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_spread_forest h)
+#print axioms root_from_spread_forest
 
 theorem root_from_six_exceptions (h : SixExceptions) : {target} :=
   OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
@@ -186,7 +191,16 @@ def replay(work, checkout):
                  'Apex',
                  'Mixed',
                  'SupportSpread',
-                 'StripGap']:
+                 'StripGap',
+                 'TurnSupport',
+                 'SpreadForest',
+                 'Angular',
+                 'MixedCount',
+                 'MixedCut',
+                 'MixedOrder',
+                 'StripRigidity',
+                 'DeepMass',
+                 'DeepLimit']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
@@ -311,7 +325,16 @@ def replay(work, checkout):
                   'Apex': 'Extremal.unit_share',
                   'Mixed': 'Extremal.mixed_leaf',
                   'SupportSpread': 'Extremal.Frozen.support_tangent',
-                  'StripGap': 'Normalized.Wall.forced_gap'}
+                  'StripGap': 'Normalized.Wall.forced_gap',
+                  'TurnSupport': 'Extremal.Frozen.turn_tangent',
+                  'SpreadForest': 'Extremal.reduce_to_spread_forest',
+                  'Angular': 'Extremal.angular_pair',
+                  'MixedCount': 'Extremal.vacancy_three',
+                  'MixedCut': 'Extremal.LimitTest.bridge_core',
+                  'MixedOrder': 'Extremal.mixed_order',
+                  'StripRigidity': 'Normalized.Wall.deep_mass',
+                  'DeepMass': 'Normalized.deep_simultaneous_deficit',
+                  'DeepLimit': 'Normalized.deep_limit'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

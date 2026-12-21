@@ -32,13 +32,30 @@ The exact check in forest_obstruction.py leaves 20 bridges after peeling,
 so this particular 44-cell example fails the new test. Exclusion of all
 possible families remains open.
 
+## Simultaneous first-order tests
+
+[SpreadForest](core/SpreadForest.lean) carries a single velocity sequence
+through every proper subset test. For each angular speed ω, apply I+sωJ
+where J is a quarter turn and s is the scale. This preserves separation
+and gives the rotated first-order velocities in [TurnSupport](core/TurnSupport.lean).
+[Angular](core/Angular.lean) reduces a finite cover of the angular speeds
+by affine inequalities to one constant witness or two opposing slopes.
+
+[MixedOrder](core/MixedOrder.lean) orders bridges with distinct face and
+apex assignments. [DeepLimit](core/DeepLimit.lean) gives the strict
+deficit bounds 1/40 and, in the short-wall case, 1/72 under the stated
+smaller-case assumptions. These allow deficits tending to zero.
+
+The additional conditional route requires exclusion of SpreadForestTest
+at every size. This remains open.
+
 ## Conditional root replay
 
 The original equality is still open in this development. The final
-ConditionalRoot unit in [replay.py](replay.py) checks three routes to that
+ConditionalRoot unit in [replay.py](replay.py) checks four routes to that
 exact equality. Each route needs one additional proof, either SixExceptions,
-the exclusion of all VacancyTest configurations, or the exclusion of
-all ForestTest configurations. It uses pinned
+the exclusion of all VacancyTest configurations, the exclusion of
+all ForestTest configurations, or the exclusion of all SpreadForestTest configurations. It uses pinned
 [H1](https://github.com/lefttosolve2/open-math-agents/pull/269695)
 and [H2](https://github.com/lefttosolve2/open-math-agents/pull/179719)
 and the original R1 implication. The conjecture declaration is excluded.
