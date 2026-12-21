@@ -102,6 +102,13 @@ The remaining obligation is to exclude DefectTest for all k ≥ 6. The
 reduction gives necessary conditions and does not establish that such
 configurations can occur.
 
+## Counting vacant lattice sites
+
+[VacantGrid](core/VacantGrid.lean) shows that s off-lattice centres leave at
+most s + 1 vacant grid sites. [Cells](core/Cells.lean) defines elementary
+triangles. [Tip](core/Tip.lean) and [CellExtrema](core/CellExtrema.lean)
+control the number of incident triangles at a unique coordinate extremum.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
