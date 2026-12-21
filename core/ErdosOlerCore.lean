@@ -122,7 +122,7 @@ lemma p_pair_nonneg {x θ₁ θ₂ : ℝ}
             field_simp
             ring
     unfold pFn
-    rw [if_pos ha, if_neg (by linarith)]
+    rw [ite_eq_left ha, ite_eq_right (by linarith)]
     linarith [gPlus_mono_on ht0 hmin_ge hmin_hi]
   by_cases h1 : θ₁ > 90
   · exact one_obtuse h1 h1_hi hsum (hcos1 h1)
@@ -130,7 +130,7 @@ lemma p_pair_nonneg {x θ₁ θ₂ : ℝ}
     · rw [add_comm]
       exact one_obtuse h2 h2_hi (by linarith) (hcos2 h2)
     · unfold pFn
-      rw [if_neg h1, if_neg h2]
+      rw [ite_eq_right h1, ite_eq_right h2]
       exact add_nonneg (gPlus_nonneg _) (gPlus_nonneg _)
 
 /-- Exact extreme-weight reduction (Appendix E, Eq. (E.1)):

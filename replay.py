@@ -1,0 +1,140 @@
+"""Replay against pinned LeftToSolve sources using Lean 4.36 and Mathlib."""
+import argparse
+from hashlib import sha256
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parent
+PIN = '62d8cbc9d65b44fb3462db99c977ea3d9ea20c8a'
+BASE = f'https://raw.githubusercontent.com/lefttosolve2/open-math-agents/{PIN}/'
+SOURCES = {
+    'statements/wp-erdos-oler-conjecture.lean':
+        '8d847d2281ca98bce6a2666fa658ae3277cece466832e07624a9a5c3e8ae3470',
+    'reductions/wp-erdos-oler-conjecture.R1.lean':
+        '081fd03fa31c8a2fecab4db163afd18fa473b7b191129678b2eb3338177ae510',
+    'proofs/wp-erdos-oler-conjecture.R1.H1.lean':
+        '15ff495037ad135cc56b005fa1b475fcb99db9369ef2472e9a4fc253c12e0f9b',
+}
+
+
+def fetch(path, checkout):
+    if checkout:
+        data = (checkout / path).read_bytes()
+    else:
+        with urlopen(BASE + path, timeout=60) as response:
+            data = response.read()
+    if sha256(data).hexdigest() != SOURCES[path]:
+        raise ValueError('source hash mismatch for ' + path)
+    return data.decode()
+
+
+def replay(work, checkout):
+    statement, reduction, oler = [fetch(p, checkout) for p in SOURCES]
+    # Retain definitions only, before the conjecture declaration and before
+    # the parent theorem whose type refers to the conjecture.
+    s = 'OMAStatements/S_wp_erdos_oler_conjecture'
+    r = 'OMAReductions/R_wp_erdos_oler_conjecture_R1'
+    # Avoid expensive unification of the two integrals in Lean 4.36.
+    before = '    congr 1\n    rw [intervalIntegral.integral_comp_sub_right'
+    after = '    refine congrArg (fun z : ℝ => z * ‖w‖) ?_\n    rw [intervalIntegral.integral_comp_sub_right'
+    if oler.count(before) != 1:
+        raise ValueError('unexpected integral proof')
+    oler = oler.replace(before, after)
+    units = {
+        s: statement.split('/-- The Erdős–Oler conjecture. -/')[0]
+           + 'end OMA.S_wp_erdos_oler_conjecture\n',
+        r: reduction.split('theorem main :')[0]
+           + 'end OMA.R_wp_erdos_oler_conjecture_R1\n',
+        'Oler': oler.replace('if_neg', 'ite_eq_right').replace('if_pos', 'ite_eq_left'),
+        'Reduction': (ROOT / 'reductions/wp-erdos-oler-conjecture.R1.H3.R3.lean').read_text(),
+    }
+    for name in ['FiveCircles', 'OlerBridge', 'Remaining', 'ErdosOlerCore',
+                 'DiskEdges', 'WallCorrection', 'WallBudget', 'CornerStrip', 'Rhombus', 'CentralArea',
+                 'TriangleWeights', 'EarPair', 'CentralEars', 'DefectClassification',
+                 'PolygonOler', 'RhombusOler', 'DelaunayBoundary',
+                 'HexagonOler', 'ChainOler', 'FanPacking', 'EmptyCover',
+                 'DiskMetricBridge', 'EarScalar', 'FanZigzag', 'Exterior',
+                 'Vacancy', 'Triangulation', 'WallCounts', 'VacancyReduction',
+                 'PatchWeights', 'HighDefect', 'DiskExtraction', 'PatchIndex', 'PanelPerm',
+                 'WallRegion', 'WallCycle', 'MeshAssembly', 'HighGeometry', 'SixGeometry',
+                 'PositiveGraph', 'PositiveMasks', 'PositiveShape', 'SixAssembly',
+                 'FiveGeometry', 'FiveReduction', 'FiveCases', 'QuadCenters', 'FiveWitness',
+                 'FivePentagon', 'RimFive', 'FiveAssembly', 'HighBound', 'ChainCount',
+                 'MeshConnected', 'MeshFlow', 'RealizationReduction',
+                 'CycleFill', 'CycleEuler', 'CycleInterior', 'CycleExterior',
+                 'RimSites', 'CommonRings', 'FourGeometry', 'AfterFlip',
+                 'FourPairs', 'FourPath', 'FourSquare', 'FourStar',
+                 'HighRealized', 'FourReduction', 'PairPentagons',
+                 'StripGeometry', 'StripBridge', 'ReducedRows', 'DoubleStrip',
+                 'RootWords', 'SingleRoot',
+                 'MeshExact', 'MeshTransport', 'MeshHeading', 'CutFlow', 'FlipDeficit', 'FlipAtlas',
+                 'FlipPairing', 'BoundaryHeading', 'CutTranslation', 'CutAtlas', 'CutArea', 'CutFan', 'CutWalk', 'CutSpokes', 'RootPattern', 'RootClassification', 'PanelDevelopment',
+                 'MeshPath', 'BankPotential', 'BankMass', 'BankRotation', 'LongChart', 'TiltOrientation', 'FlipTilt', 'ChainLift', 'TiltBound', 'PanelMesh', 'DevelopedPacking', 'DevelopedReduction']:
+        units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
+    env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
+    allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+    for name, src in units.items():
+        print('Checking', name, flush=True)
+        path = work / (name + '.lean')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(src)
+        p = subprocess.run(['lean', '-j2', '-DmaxHeartbeats=1000000', '-o', name + '.olean', name + '.lean'],
+                           cwd=work, env=env, text=True, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT)
+        print(p.stdout, end='', flush=True)
+        p.check_returncode()
+        if 'warning:' in p.stdout:
+            raise ValueError('Lean warning in ' + name)
+        for deps in re.findall(r'depends on axioms: \[([^\]]*)\]', p.stdout):
+            if {a.strip() for a in deps.split(',')} - allowed:
+                raise ValueError(deps)
+        if name == 'RealizationReduction' and ".reduce_to_realizations' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for reduce_to_realizations')
+        if name == 'StripBridge' and ".three_from_layouts' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for three_from_layouts')
+        if name == 'DoubleStrip' and ".three_local' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for three_local')
+        if name == 'SingleRoot' and ".single_root' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for single_root')
+        if name == 'MeshExact' and ".fill_int' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for fill_int')
+        if name == 'CutFlow' and ".orient_cut' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for orient_cut')
+        if name == 'FlipAtlas' and ".triangle_three' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for triangle_three')
+        if name == 'FlipPairing' and ".attached_area' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for attached_area')
+        if name == 'BoundaryHeading' and ".rho_boundary' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for rho_boundary')
+        if name == 'CutAtlas' and ".develop' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for develop')
+        if name == 'RootClassification' and ".classify' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for classify')
+        if name == 'PanelDevelopment' and ".rhombus_walk' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for rhombus_walk')
+        if name == 'MeshPath' and ".simple_path' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for simple_path')
+        if name == 'TiltBound' and ".tilted_lower' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for tilted_lower')
+        if name == 'DevelopedPacking' and ".reflected_developed' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for reflected_developed')
+        if name == 'DevelopedReduction' and ".reduce_to_developed' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for reduce_to_developed')
+        if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
+            raise ValueError('missing audit for remaining')
+        if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for reduce_to_assemblies')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--checkout', type=Path, help='local open-math-agents checkout')
+    args = parser.parse_args()
+    if 'version 4.36.0,' not in subprocess.check_output(['lean', '--version'], text=True):
+        raise SystemExit('Expected Lean 4.36.0')
+    with tempfile.TemporaryDirectory() as build:
+        replay(Path(build), args.checkout)

@@ -5,6 +5,165 @@ Standalone clean-room formalization and verification bundle based on X. Zeng, ar
 
 ---
 
+## Verified progress on the remaining case
+
+The conjecture is still open in this development. In the original R3
+numbering, [FiveCircles](core/FiveCircles.lean) proves H1 and
+[OlerBridge](core/OlerBridge.lean) proves H2 by specializing the merged
+LeftToSolve proof of the Folkman–Graham inequality.
+[Remaining](core/Remaining.lean) gives the precise implication from R3.H3
+alone to R1.H3. It still needs an exclusion of all saturated corner-occupied
+packings with k ≥ 4 in the stated interval.
+
+The additional modules address the proof by Wang, Yue and Zeng
+([arXiv:2612.21789v1](https://arxiv.org/abs/2612.21789v1)).
+
+* [CornerStrip](core/CornerStrip.lean), [Rhombus](core/Rhombus.lean),
+  [PolygonOler](core/PolygonOler.lean) and [RhombusOler](core/RhombusOler.lean)
+  normalize packings and derive reflected bounds.
+* [DelaunayBoundary](core/DelaunayBoundary.lean) establishes forced edges
+  and metric bounds for a disk with the specified incidence data.
+* [TriangleWeights](core/TriangleWeights.lean) proves Lemma 3.2 in
+  sine-rule coordinates and equation (3.3) from metric and incidence data.
+  [WallBudget](core/WallBudget.lean) and [WallCorrection](core/WallCorrection.lean)
+  extend the estimate to (3.4) under the stated wall and disk conditions.
+* [DefectClassification](core/DefectClassification.lean) handles particular
+  developed stars. A global classification is still required.
+* [EarPair](core/EarPair.lean) reduces Lemma 9.1 to a scalar estimate.
+  [CentralArea](core/CentralArea.lean) proves the scalar Lemma 9.4.
+  [CentralEars](core/CentralEars.lean) uses it for Proposition 9.5 with
+  exterior and surplus hypotheses.
+
+### From a packing to a connected mesh
+
+[RealizationReduction](core/RealizationReduction.lean) proves
+`reduce_to_realizations`. The two inputs are [TriangleRealization and
+ReflectedRealization](core/MeshAssembly.lean). Each now starts with a
+mesh on the actual sites with a cyclic wall and tight local inequalities.
+The mesh construction, boundary order and connectivity are proved here.
+[MeshFlow](core/MeshFlow.lean) gives the divergence and face boundary
+maps. [CycleFill](core/CycleFill.lean) through
+[CycleExterior](core/CycleExterior.lean) use binary face coefficients
+to control the sides of a simple cycle.
+
+For the positive defect count, [HighBound](core/HighBound.lean) and
+[FourReduction](core/FourReduction.lean) isolate short configurations.
+[PairPentagons](core/PairPentagons.lean) rules out the matching case
+using two rim arcs. [StripBridge](core/StripBridge.lean) proves
+`Realized.three_from_layouts` under pair and triple estimates, post-flip
+facts and strip layout hypotheses. [ReducedRows](core/ReducedRows.lean)
+derives the middle case from the row inequalities. Its theorem
+`Realized.three_from_rows` requires the two lower bounds, a strip model
+and the remaining placements in the case of positive excess four.
+[DoubleStrip](core/DoubleStrip.lean) proves the double position and
+restricts the isolated path. Its `Realized.three_local` needs only
+the corresponding local placements in addition to the two lower bounds
+and strip model. The two lower bounds are now proved on both container meshes below. The strip model and local placements remain open. Even a bound of three leaves the subsequent classification and
+the assembly of the area estimates to justify.
+
+[RootWords](core/RootWords.lean) computes the displacement and signed
+area of paired developed legs. [SingleRoot](core/SingleRoot.lean) proves
+a version of Lemma 8.1 from these step words with closure, area two
+and ordered sectors. Three consecutive unit legs would require two gaps
+of at least five sectors each at a root with only nine. For a single
+positive vertex with excess at most three the only surviving case has
+two opposite unit legs at a degree-eight root. Construction of the
+ordered development from the mesh is still required.
+
+[MeshExact](core/MeshExact.lean) solves the face potential equation
+for finite abelian groups, integers and Eisenstein coordinates on a tight
+mesh with cyclic boundary. [MeshTransport](core/MeshTransport.lean),
+[MeshHeading](core/MeshHeading.lean) and [CutFlow](core/CutFlow.lean)
+use this to orient all triangles consistently off any connected cut
+through the defects, given the wall headings.
+
+[FlipDeficit](core/FlipDeficit.lean) counts simultaneous edge flips and
+excludes zero or one residual unit by comparing cut areas modulo three.
+[FlipAtlas](core/FlipAtlas.lean) gives `Realized.triangle_three` and
+`Realized.rhombus_three`. They require local coordinate charts on the
+exchanged faces together with the strip model and local placements.
+
+[FlipPairing](core/FlipPairing.lean) supplies the side permutation for
+the exchanged faces. [BoundaryHeading](core/BoundaryHeading.lean)
+aligns the triangle and rhombus panels with their wall sectors.
+
+For the original mesh, [CutTranslation](core/CutTranslation.lean) and
+[CutAtlas](core/CutAtlas.lean) construct matching unit triangles off any
+connected cut through the defects. [CutArea](core/CutArea.lean) through
+[CutSpokes](core/CutSpokes.lean) derive closure and signed area, and read
+leg directions from counts of sectors between exposed sides.
+[PanelDevelopment](core/PanelDevelopment.lean) proves the exterior walk
+identities for the two panel orders, using the site counts and Euler.
+
+[RootClassification](core/RootClassification.lean) now gives the
+single-root classification on the actual mesh, provided it has a
+[Pattern](core/RootPattern.lean) of ordered spokes. This remaining
+combinatorial input involves only edge incidences and sector counts.
+It requires finding a cut into the paired paths with the prescribed
+turns. For such a cut a root of excess three is impossible, and a root
+of excess two has both degree-five terminals as neighbors.
+
+**The unconditional range on both packing meshes is now 2 ≤ P ≤ 4.**
+[MeshPath](core/MeshPath.lean) and [ChainLift](core/ChainLift.lean)
+route one sixth-turn along an injective path. [BankPotential](core/BankPotential.lean)
+and [BankMass](core/BankMass.lean) cancel its area contribution using
+signed point masses at each vertex. [LongChart](core/LongChart.lean)
+through [FlipTilt](core/FlipTilt.lean) keep the original diagonal as
+the long diagonal of a rhombus. Each half has area one and the corrected
+heading divergence gives exactly the new defect count.
+
+[TiltBound](core/TiltBound.lean) proves the lower bound for any distinct
+batch of critical flips, including the empty batch. This discharges both
+lower bounds in `three_local` without assuming exchanged-face charts.
+[DevelopedPacking](core/DevelopedPacking.lean) realizes the triangle
+and reflected meshes with these bounds. [DevelopedReduction](core/DevelopedReduction.lean)
+proves `reduce_to_developed` from the two remaining assembly statements.
+The strip model and placements at P = 4, the lower-excess classification
+and geometric assembly obligations still require proofs.
+
+### What remains to prove
+
+[VacancyReduction](core/VacancyReduction.lean) proves
+`reduce_to_assemblies`. It takes two geometric existence statements,
+`TriangleAssembly` and `ReflectedAssembly`. Both require constructing a
+classified patch with compatible exterior faces, edge incidences, sectors,
+weights, and area and boundary decompositions. Neither construction is
+complete. [WallCounts](core/WallCounts.lean) decides which container to
+use. Its site count and the Euler identity in the assembly turn the
+local estimates into a contradiction in either case.
+
+[Triangulation](core/Triangulation.lean) constructs a consistent mesh.
+[DiskMetricBridge](core/DiskMetricBridge.lean) connects metric and
+weighted disk data. [EarScalar](core/EarScalar.lean) supplies the remaining
+scalar estimate from Lemma 9.1. [FanZigzag](core/FanZigzag.lean),
+[Exterior](core/Exterior.lean) and [Vacancy](core/Vacancy.lean) combine
+the local inequalities once patch and incidence data are given.
+
+[PatchWeights](core/PatchWeights.lean) checks the lattice weights and rim
+costs for the local layouts. [HighDefect](core/HighDefect.lean) rules out
+several high-defect configurations subject to the incidence hypotheses
+in its statements. [DiskExtraction](core/DiskExtraction.lean) and
+[PatchIndex](core/PatchIndex.lean) construct a disk and edge indices
+from a region and its boundary data.
+
+### Reproduction
+
+Use Lean 4.36.0 with Mathlib commit
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. From a built Mathlib checkout,
+run `lake env python3 -IBS /path/to/erdos-oler-lean4/replay.py`.
+The optional `--checkout PATH` uses a local copy of open-math-agents.
+The script checks three public source hashes from
+[the pinned revision](https://github.com/lefttosolve2/open-math-agents/tree/62d8cbc9d65b44fb3462db99c977ea3d9ea20c8a).
+It omits the upstream conjecture placeholder and the parent theorem referencing
+that declaration. In the upstream Oler proof it renames deprecated conditional
+lemmas and replaces one expensive congruence search with an explicit application
+of congrArg. These changes leave theorem statements intact. The replay builds
+in a fresh temporary directory and checks printed dependencies against the
+three standard axioms.
+
+The following original audit describes the initial release. Its PR status,
+theorem counts and outstanding work are historical.
+
 ## 1. Pre-Flight Audit (`lefttosolve2/open-math-agents`, Wiki API, Failures API)
 
 - **Wiki API** (`https://wiki.lefttosolve.com/api/problem/wp-erdos-oler-conjecture`):
@@ -120,3 +279,27 @@ Pinned environment: `leanprover/lean4:v4.36.0` + `mathlib4@fc4f59e577feb1a495667
   - `reductions/wp-erdos-oler-conjecture.R1.H3.R3.lean` is a **drop-in, warning-free, axiom-clean LTS reduction** that does not collide with `#286895` (`R1.H3.R1`) or `#289059` (`R1.H3.R2`).
   - Note: per the standing directive ("don't make PRs yet unless closing the problem"), hold PR submission until either (a) we decide to open the reduction PR to establish the clean Zeng/Davis `R1.H3.R3` frontier (recommended if we want to close `wp-erdos-oler-conjecture` leaf-by-leaf, since `R1.H1` and `R1.H2` are already merged), or (b) we formalize the remaining analytic/topological bridge (Oler's polygonal bound Thm 2.1/2.2, Delaunay Thm 2.5, Lemma 3.2 full proof, Sections 6–8, and Lemmas 9.1/9.4) to close `H3` outright.
   - Fastest incremental follow-up: split `R1.H3.R3.H2` (Oler's convex bound) and `R1.H3.R3.H1` (`k = 3`, already proved in `#289059`) out cleanly, and promote `ErdosOlerCore.lean` theorems into leaf proofs as the Zeng DAG reductions land.
+
+## Disk edge accounting for equation (3.3)
+
+[DiskEdges.lean](core/DiskEdges.lean) proves the passage from (3.5) to
+(3.3) in Wang, Yue and Zeng, arXiv:2612.21789v1. The chord bounds for
+sine and cosine give the obtuse boundary estimate. Each interior pair
+has nonnegative combined charge. An explicit bijection from face sides
+to paired and boundary edges prevents omissions or double counting.
+
+The theorem `ErdosOlerCore.lemma_3_1_eq_3_3` assumes the local inequality
+(3.5), the incidence bijection and the stated metric and weight conditions.
+Constructing those data for a packing and proving (3.4) remain open here.
+
+From the repository root with a Lean 4.36.0 Mathlib environment on
+LEAN_PATH, run the following commands.
+
+```sh
+cd core
+lean -o ErdosOlerCore.olean ErdosOlerCore.lean
+LEAN_PATH="$PWD:$LEAN_PATH" lean DiskEdges.lean
+```
+
+The second command invoking Lean prints the dependencies of all five
+new theorems. Each uses only propext, Classical.choice and Quot.sound.
