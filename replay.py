@@ -101,7 +101,13 @@ def replay(work, checkout):
                  'SmallCells',
                  'GridNear',
                  'VacancyFaces',
-                 'SixSites']:
+                 'SixSites',
+                 'CellCenter',
+                 'OrientedCells',
+                 'Seven',
+                 'SevenCells',
+                 'OpenDisk',
+                 'SevenSites']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -189,7 +195,13 @@ def replay(work, checkout):
                   'SmallCells': 'Extremal.small_cells',
                   'GridNear': 'Extremal.grid_face',
                   'VacancyFaces': 'Extremal.LimitTest.face_family',
-                  'SixSites': 'Extremal.LimitTest.six_sites'}
+                  'SixSites': 'Extremal.LimitTest.six_sites',
+                  'CellCenter': 'Extremal.triple_center',
+                  'OrientedCells': 'Extremal.oriented_center',
+                  'Seven': 'Extremal.common_seven',
+                  'SevenCells': 'Extremal.seven_cells',
+                  'OpenDisk': 'Extremal.open_disk_five',
+                  'SevenSites': 'Extremal.LimitTest.seven_sites'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

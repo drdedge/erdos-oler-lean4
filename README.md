@@ -117,6 +117,12 @@ shows that up to six vacancies support at most two fewer triangles than
 vacancies if any triangle is present. [SixSites](core/SixSites.lean)
 therefore excludes one to five off-grid sites.
 
+[SevenCells](core/SevenCells.lean) proves that six distinct elementary
+triangles on at most seven grid sites have a common vertex. All six
+centres would then lie strictly inside its open unit disk. [OpenDisk](core/OpenDisk.lean)
+allows at most five unit-separated points there. [SevenSites](core/SevenSites.lean)
+therefore forces at least seven off-grid sites whenever there is one.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
