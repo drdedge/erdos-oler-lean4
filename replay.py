@@ -75,7 +75,10 @@ def replay(work, checkout):
                  'FlipPairing', 'BoundaryHeading', 'CutTranslation', 'CutAtlas', 'CutArea', 'CutFan', 'CutWalk', 'CutSpokes', 'RootPattern', 'RootClassification', 'PanelDevelopment',
                  'MeshPath', 'BankPotential', 'BankMass', 'BankRotation', 'LongChart', 'TiltOrientation', 'FlipTilt', 'ChainLift', 'TiltBound', 'PanelMesh', 'DevelopedPacking', 'DevelopedReduction',
                  'Extremal', 'ActiveRank', 'ExtremalBridge', 'WallDeficit', 'ContactAssembly',
-                 'FrozenContacts', 'PackingLimit', 'Velocity', 'Tangent', 'LimitContacts', 'StaticLimit', 'Component', 'ContactDeveloped']:
+                 'FrozenContacts', 'PackingLimit', 'Velocity', 'Tangent', 'LimitContacts', 'StaticLimit', 'Component', 'ContactDeveloped',
+                 'Twenty',
+                 'Radial',
+                 'MarkedWalls']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -137,7 +140,10 @@ def replay(work, checkout):
                   'LimitContacts': 'Extremal.Frozen.test',
                   'StaticLimit': 'Extremal.reduce_to_static',
                   'Component': 'Active.component_wall_count',
-                  'ContactDeveloped': 'Extremal.reduce_to_critical_meshes'}
+                  'ContactDeveloped': 'Extremal.reduce_to_critical_meshes',
+                  'Twenty': 'twenty_projection_obstruction',
+                  'Radial': 'Active.outward_depth',
+                  'MarkedWalls': 'Extremal.thin_of_short'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

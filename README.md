@@ -45,6 +45,21 @@ Excluding all such configurations would suffice, but remains open.
 components without contacts to pinned vertices. [ContactDeveloped](core/ContactDeveloped.lean)
 carries the extremal hypotheses into the two developed mesh cases.
 
+## Twenty points and larger configurations
+
+[Twenty](core/Twenty.lean) shows why the fourteen-point projection
+argument alone cannot settle the next case. Twenty explicit barycentric
+triples pass every coordinate separation test after rescaling to side five.
+One pair fails Euclidean separation, so this is only a counterexample to
+the proposed method.
+
+[Radial](core/Radial.lean) proves that a strict extremum at side below
+five has a unit-contact path of at most eight steps from each site to
+a pin or wall. Each step gains at least one unit of squared radius.
+[MarkedWalls](core/MarkedWalls.lean) bounds the number of recurrent
+contacts on each side by k − 1 via injectivity of the floor function
+on the arclength coordinates.
+
 ## Verified progress on the remaining case
 
 The conjecture is still open in this development. In the original R3
