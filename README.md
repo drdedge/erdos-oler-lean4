@@ -1,9 +1,286 @@
 # `wp-erdos-oler-conjecture.R1.H3` — Clean-Room LTS Lean 4 Reduction & Core Formalization
 
 Author: David S. Edgeley (ORCID: 0009-0005-9120-0802). License: MIT.
-Standalone clean-room formalization and verification bundle based on X. Zeng, arXiv:2612.21789v1 (Dec 2026).
+Standalone clean-room formalization and verification bundle based on G. Wang, J. Yue and X. Zeng, arXiv:2612.21789v1 (Dec 2026).
 
 ---
+
+## Least counterexample and translated windows
+
+[LeastFailure](core/LeastFailure.lean) selects one least failing index and a convergent
+critical sequence at that index. At **every finite scale**, write the three
+oblique coordinates as u, v, w with sum L. For any thresholds a+b+c=1,
+at least k+1 labels satisfy u<a or v<b or w<c. [StripCount](core/StripCount.lean)
+also handles a+b+c=k−j for smaller j ≥ 2, giving T(k)−T(j)+1 labels.
+The proof uses the translated-window idea from [@zxcipo753, #286895](https://github.com/lefttosolve2/open-math-agents/pull/286895)
+directly on real packings. Strict membership need not persist in the limit.
+
+[SiblingBridge](core/SiblingBridge.lean) checks the nine-circle obligation of
+[@zxcipo753, #289059](https://github.com/lefttosolve2/open-math-agents/pull/289059)
+and reduces the other to k ≥ 6. Credit to that author for the earlier
+five-circle argument and shared coordinate lemmas. Neither pending PR is imported.
+
+[SupportSpread](core/SupportSpread.lean) preserves a supporting triple
+along a subsequence. When its span is tight the first-order variation
+is nonnegative. [StripGap](core/StripGap.lean) forces a projected gap
+greater than one under the smaller-case bound and the wall hypotheses.
+The distinct-gap count requires a full wall and total loss below one.
+
+[Mixed](core/Mixed.lean) proves that every nonempty family of bridges has
+an endpoint with both a unique face and a unique opposite lattice vertex.
+The exact check in forest_obstruction.py leaves 20 bridges after peeling,
+so this particular 44-cell example fails the new test. Exclusion of all
+possible families remains open.
+
+## Testing every shorter drawing
+
+[FoldWork](core/FoldWork.lean) compares each critical packing with an
+arbitrary drawing of its marked graph. The drawing must keep marked
+wall incidences and have marked edge lengths at most one. Its labels
+may even coincide. The peak condition gives a global linear inequality
+against every such drawing and a sign constraint on the limiting
+velocity field. Both tests are included in SpreadForestTest and MotionCase.
+
+[FoldCut](core/FoldCut.lean) applies the inequality to translating a subset.
+In any chosen direction, a site with positive projection from the centroid
+has a path of marked contacts with nondecreasing projections to a marked
+wall whose tangent is not parallel to the direction.
+
+## Sparse vacancies and wall motion
+
+Write D = k−1 and let V count vacant lattice sites in a one-vacancy
+limit with off-grid points. [AxisPin](core/AxisPin.lean) proves that
+
+- D > 2(V+1) forces the first-order shortening c to vanish.
+- D > 8(V+1) pins the velocities of all occupied lattice sites outside
+  at most 3(2V+3)² exceptional positions.
+
+[SixBounce](core/SixBounce.lean) uses the six-leg circuit of
+[jrobert1430-cyber, §2 case 3](https://github.com/jrobert1430-cyber/erdos-oler-monovacancy-rigidity/blob/b55cccfc178e05928d2b2ba572b0911517a4a878/paper/main.tex).
+[AxisBudget](core/AxisBudget.lean) counts the residues obstructed by
+vacancies, and [CleanResidue](core/CleanResidue.lean) handles the additive
+projection equations on the others. Off-grid motion and higher-order
+shortening remain possible under these tests.
+
+[Torque](core/Torque.lean) gives a balanced pair of triples at a tight
+subset. [GapBarrier](core/GapBarrier.lean) forces high contacts on
+compressed walls with small lifts. [ContestedSeam](core/ContestedSeam.lean)
+constrains faces whose nearest lattice vertices are contested.
+
+## Simultaneous first-order tests
+
+[SpreadForest](core/SpreadForest.lean) carries a single velocity sequence
+through every proper subset test. For each angular speed ω, apply I+sωJ
+where J is a quarter turn and s is the scale. This preserves separation
+and gives the rotated first-order velocities in [TurnSupport](core/TurnSupport.lean).
+[Angular](core/Angular.lean) reduces a finite cover of the angular speeds
+by affine inequalities to one constant witness or two opposing slopes.
+
+[MixedOrder](core/MixedOrder.lean) orders bridges with distinct face and
+apex assignments. [DeepLimit](core/DeepLimit.lean) gives the strict
+deficit bounds 1/40 and, in the short-wall case, 1/72 under the stated
+smaller-case assumptions. These allow deficits tending to zero.
+
+The additional conditional route requires exclusion of SpreadForestTest
+at every size. This remains open.
+
+## Conditional root replay
+
+The original equality is still open in this development. The final
+ConditionalRoot unit in [replay.py](replay.py) checks five routes to that
+exact equality. Four require, respectively, SixExceptions, or exclusion
+of all configurations of type VacancyTest, ForestTest or SpreadForestTest.
+The fifth, [MotionCases](core/MotionCases.lean), separates dense vacancies
+from sparse vacancies. Both branches remain open.
+
+For D ≥ 8V+12, [Confinement](core/Confinement.lean) gives a nonzero
+velocity field with zero first-order shortening. At most 3(2V+3)²
+on-grid labels move. Every moving grid label has a vacancy within
+4V+6 in each of the two lattice coordinates. [ReflectPin](core/ReflectPin.lean)
+proves this even at the boundary by transporting a positive projection
+through up to three reflected rows. The other branch requires D < 8V+12.
+
+The replay uses pinned
+[H1](https://github.com/lefttosolve2/open-math-agents/pull/269695)
+and [H2](https://github.com/lefttosolve2/open-math-agents/pull/179719)
+and the original R1 implication. The conjecture declaration is excluded.
+The target type is read from the pinned statement, and the compiled unit
+audits all three resulting theorems.
+
+## Face adjacency
+
+[FaceForest](core/FaceForest.lean) assigns boundary sites to upward
+triangles. Each shared side consumes strictly more than one unit of
+combined opposite barycentric weight. [CellForest](core/CellForest.lean)
+counts each weight at most once. [OccupiedForest](core/OccupiedForest.lean)
+then gives fewer shared sides than faces for every nonempty subfamily.
+
+This test alone cannot close the problem. Run
+`python3 -IBS forest_obstruction.py` to check a 44-face family on 45 vertices
+that passes all 24 shared-side distance checks but fails separation for a
+pair meeting only at a vertex. The `--control` variant moves all centres
+to face centroids and must fail the shared-side test.
+
+## What remains for closure
+
+[ForestLimit](core/ForestLimit.lean) carries the strict shared-edge count
+into the limiting configuration. [CornerPair](core/CornerPair.lean) uses
+additional constraints between cells that meet at a vertex. In a patch
+with all 36 upward faces and the ten possible even-indexed downward
+faces, at most seven of the latter can be occupied. This excludes the
+entire eight-downward-face example family below as actual packings.
+
+[WallDescent](core/WallDescent.lean) shows that an elevated site in a
+critical wall strip has a unit neighbour strictly closer to the wall.
+Two longer consecutive-site links must therefore enclose a site on the
+wall. [MassShortfall](core/MassShortfall.lean) bounds the side deficit
+in both the triangular and reflected cases. These estimates still allow
+deficits approaching zero.
+
+[MixedAll](core/MixedAll.lean) derives distance and contact restrictions
+from paired cuts using signed area and displacement. The requisite cut
+data and placement hypotheses have yet to be proved in general.
+
+At criticality each raised wall site below height 1/4 has two unit links (TwoSupports). MixedBanks and MixedRouting reduce the developed-cut argument to incidence and sector hypotheses. Their existence in general remains open.
+
+## Extremal packings and contacts
+
+[Extremal](core/Extremal.lean) contains the strengthened version of
+[the R3 reduction](https://github.com/lefttosolve2/open-math-agents/pull/329006).
+It proves the cases of five, nine and [fourteen circles](Fourteen.md). The remaining cases start at
+k ≥ 6. Earlier modules still use the original R3 names and numbering.
+The newer version lives in the nested namespace `Extremal`.
+
+At normalized side length k − 1 − 1/n, hold the three corners fixed and
+maximize the sum of squared distances from the centroid. Every nonzero
+velocity satisfying the linearized inequalities at all active walls and
+unit contacts must strictly decrease that sum to first order. Otherwise
+a sufficiently short step would improve it by strict convexity.
+
+[ActiveRank](core/ActiveRank.lean) tests velocities supported on any
+subset of the unpinned centres. The linear map of active constraints is
+injective since a nonzero kernel vector and its negative cannot both
+decrease the objective. Hence a subset of size s has at least 2s active
+wall incidences and incident unit contacts in total. A contact internal
+to the subset counts just once.
+
+[ExtremalBridge](core/ExtremalBridge.lean) proves the full triangular
+number bound using the Oler proof and requires only the contact-constrained
+exclusion. [ContactAssembly](core/ContactAssembly.lean) combines this
+with the [wall loss bounds](core/WallDeficit.lean). For each fixed k,
+one unbounded set of denominators suffices for both container shapes.
+Constructing the required assemblies remains open.
+
+[StaticLimit](core/StaticLimit.lean) gives another route. For each fixed k,
+a counterexample would yield a single finite configuration at side k − 1.
+Along a subsequence, the same walls and pairs stay in contact. These
+marked contacts count toward the rank bound and impose equalities on
+the limiting velocity. Contacts that appear only at the limit impose
+inequalities. The normalized rate of change of the side can be zero.
+Excluding all such configurations would suffice, but remains open.
+
+[Component](core/Component.lean) gives additional wall constraints on
+components without contacts to pinned vertices. [ContactDeveloped](core/ContactDeveloped.lean)
+carries the extremal hypotheses into the two developed mesh cases.
+
+## Twenty points and larger configurations
+
+[Twenty](core/Twenty.lean) shows why the fourteen-point projection
+argument alone cannot settle the next case. Twenty explicit barycentric
+triples pass every coordinate separation test after rescaling to side five.
+One pair fails Euclidean separation, so this is only a counterexample to
+the proposed method.
+
+[Radial](core/Radial.lean) proves that a strict extremum at side below
+five has a unit-contact path of at most eight steps from each site to
+a pin or wall. Each step gains at least one unit of squared radius.
+[MarkedWalls](core/MarkedWalls.lean) bounds the number of recurrent
+contacts on each side by k − 1 via injectivity of the floor function
+on the arclength coordinates.
+
+[RadialSharp](core/RadialSharp.lean) improves the path bound to five steps
+when all three corners are pinned. An induced tree on s interior unpinned
+sites has at least s + 1 outgoing contacts.
+
+[TriVel](core/TriVel.lean) uses projections along the three lattice
+directions. On the triangular grid with one noncorner site deleted,
+the wall, pin and unit-contact constraints force every velocity and the
+normalized side deficit to vanish. This includes boundary vacancies.
+
+[GridCount](core/GridCount.lean), [LatticeMap](core/LatticeMap.lean) and
+[OffGrid](core/OffGrid.lean) connect this calculation to the limit test.
+If all labels were grid sites, separation and counting would leave exactly
+one vacancy. The three pinned corners force it away from the corners.
+The projected velocities then vanish, contradicting normalization. Hence
+at least one limiting site is off the grid, for every k ≥ 6.
+
+[RadialLimit](core/RadialLimit.lean) preserves the outward step at the
+limit using only recurring contacts, even when a site newly hits a wall.
+
+[Noncrystal](core/Noncrystal.lean) removes the bounds on lattice indices.
+[Propagation](core/Propagation.lean) and [LatticeCommon](core/LatticeCommon.lean)
+show that two distinct lattice neighbours at unit distance from a site
+force the site onto the lattice. On a wall, [one such neighbour suffices](core/WallLattice.lean).
+[Islands](core/Islands.lean) defines the set of all off-lattice labels
+and excludes them from the three corners.
+
+## Remaining off-lattice configurations
+
+[Residual](core/Residual.lean) proves that a failure of R1.H3 would
+produce a limiting configuration with **at least three off-lattice sites**.
+Each has at most one marked wall or lattice-neighbour constraint in total.
+The rank bound then forces at least as many marked internal contacts as
+off-lattice sites. Iteratively deleting vertices of degree below two leaves
+a nonempty subset of at least three sites, each with two or more contacts
+inside the subset. Only contacts recurring before the limit count.
+
+The proof combines [external row counting](core/ExternalRows.lean),
+[the geometric bound](core/IslandCount.lean) and [finite pruning](core/ThreeOff.lean).
+The remaining obligation is to exclude DefectTest for all k ≥ 6. The
+reduction gives necessary conditions and does not establish that such
+configurations can occur.
+
+## Counting vacant lattice sites
+
+[VacantGrid](core/VacantGrid.lean) shows that s off-lattice centres leave at
+most s + 1 vacant grid sites. [Cells](core/Cells.lean) defines elementary
+triangles. [Tip](core/Tip.lean) and [CellExtrema](core/CellExtrema.lean)
+control the number of incident triangles at a unique coordinate extremum.
+
+[GridNear](core/GridNear.lean) places each off-grid site in an elementary
+triangle. Every vertex is strictly within one unit, and no second site
+can share the triangle. Thus [VacancyFaces](core/VacancyFaces.lean)
+assigns distinct triangles with vacant vertices. [SmallCells](core/SmallCells.lean)
+shows that up to six vacancies support at most two fewer triangles than
+vacancies if any triangle is present. [SixSites](core/SixSites.lean)
+therefore excludes one to five off-grid sites.
+
+[SevenCells](core/SevenCells.lean) proves that six distinct elementary
+triangles on at most seven grid sites have a common vertex. All six
+centres would then lie strictly inside its open unit disk. [OpenDisk](core/OpenDisk.lean)
+allows at most five unit-separated points there. [SevenSites](core/SevenSites.lean)
+therefore forces at least seven off-grid sites whenever there is one.
+
+[FaceCore](core/FaceCore.lean) repeatedly removes a vacant vertex incident
+to at most one selected face. Each step preserves the inequality that the
+number of vacant vertices exceeds the number of faces by at most one.
+[Capacity](core/Capacity.lean) bounds the number of incident occupied
+faces at each vertex by five. The remaining [subfamily](core/VacantCore.lean)
+uses at least eight vacancies, each incident to two through five faces.
+[The resulting reduction](core/VacancyReductionFinal.lean) retains the
+velocity, rank and contact constraints. Excluding this family is open.
+
+## A finite approximation target
+
+[UniformSeven](core/UniformSeven.lean) gives a fixed positive squared
+distance and seven fixed labels separated from the entire lattice along
+a sequence of critical packings approaching the limiting length.
+Consequently [Approximation](core/Approximation.lean) reduces R1.H3 to
+the following sufficient statement. For each fixed k and every positive
+tolerance, every sufficiently late critical packing is within that
+squared-distance tolerance of the lattice except for at most six labels.
+The exceptions may depend on the packing. This approximation statement
+remains open.
 
 ## Verified progress on the remaining case
 

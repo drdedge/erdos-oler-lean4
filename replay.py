@@ -18,6 +18,8 @@ SOURCES = {
         '081fd03fa31c8a2fecab4db163afd18fa473b7b191129678b2eb3338177ae510',
     'proofs/wp-erdos-oler-conjecture.R1.H1.lean':
         '15ff495037ad135cc56b005fa1b475fcb99db9369ef2472e9a4fc253c12e0f9b',
+    'proofs/wp-erdos-oler-conjecture.R1.H2.lean':
+        'd05681a2ec9536780a09feda0ceabda3203313a3d90d37d76419604cdb1c809e',
 }
 
 
@@ -32,8 +34,68 @@ def fetch(path, checkout):
     return data.decode()
 
 
+ROOT_AUDITS = ('OMA.twoCircle', 'OMA.R_wp_erdos_oler_conjecture_R1.finish_root',
+               'root_from_vacancies', 'root_from_forest', 'root_from_spread_forest', 'root_from_motion', 'root_from_six_exceptions')
+
+
+def conditional_unit(statement, reduction, two):
+    """Use the pinned statement's type, not the declaration of the conjecture."""
+    header = 'theorem main : '
+    placeholder = 'type_of% @OMA.S_wp_erdos_oler_conjecture.main'
+    target = statement.split(header, 1)[1].split(' := by', 1)[0]
+    parent = reduction.split(header, 1)[1]
+    if parent.count(placeholder) != 1 or two.count('theorem OMA.solution :') != 1:
+        raise ValueError('unexpected declaration')
+    parent = parent.replace(placeholder, target)
+    two = two.split('import Mathlib', 1)[1].replace('theorem OMA.solution :', 'theorem OMA.twoCircle :')
+    return f'''import MotionCases
+import Approximation
+import Oler
+{two}
+#print axioms OMA.twoCircle
+namespace OMA.R_wp_erdos_oler_conjecture_R1
+theorem finish_root : {parent}
+#print axioms OMA.R_wp_erdos_oler_conjecture_R1.finish_root
+
+open OMA.R_wp_erdos_oler_conjecture_R1_H3_R3.Extremal
+
+theorem root_from_vacancies (h : ∀ k m, ¬ VacancyTest k m) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_vacancies h)
+#print axioms root_from_vacancies
+
+theorem root_from_forest (h : ∀ k m, ¬ ForestTest k m) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_forest h)
+#print axioms root_from_forest
+
+theorem root_from_spread_forest (h : ∀ k m, ¬ SpreadForestTest k m) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_spread_forest h)
+#print axioms root_from_spread_forest
+
+theorem root_from_motion (dense : ∀ k m, ¬ MotionCase false k m)
+    (sparse : ∀ k m, ¬ MotionCase true k m) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_motion dense sparse)
+#print axioms root_from_motion
+
+theorem root_from_six_exceptions (h : SixExceptions) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_six_exceptions h)
+#print axioms root_from_six_exceptions
+'''
+
+
+def audit_roots(log):
+    for name in ROOT_AUDITS:
+        audit = re.search("'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
+        if not audit or {x.strip() for x in audit[1].split(',')} - {'propext','Classical.choice','Quot.sound'}:
+            raise ValueError('missing or invalid audit for ' + name)
+
+
 def replay(work, checkout):
-    statement, reduction, oler = [fetch(p, checkout) for p in SOURCES]
+    statement, reduction, oler, two = [fetch(p, checkout) for p in SOURCES]
     # Retain definitions only, before the conjecture declaration and before
     # the parent theorem whose type refers to the conjecture.
     s = 'OMAStatements/S_wp_erdos_oler_conjecture'
@@ -73,8 +135,100 @@ def replay(work, checkout):
                  'RootWords', 'SingleRoot',
                  'MeshExact', 'MeshTransport', 'MeshHeading', 'CutFlow', 'FlipDeficit', 'FlipAtlas',
                  'FlipPairing', 'BoundaryHeading', 'CutTranslation', 'CutAtlas', 'CutArea', 'CutFan', 'CutWalk', 'CutSpokes', 'RootPattern', 'RootClassification', 'PanelDevelopment',
-                 'MeshPath', 'BankPotential', 'BankMass', 'BankRotation', 'LongChart', 'TiltOrientation', 'FlipTilt', 'ChainLift', 'TiltBound', 'PanelMesh', 'DevelopedPacking', 'DevelopedReduction']:
+                 'MeshPath', 'BankPotential', 'BankMass', 'BankRotation', 'LongChart', 'TiltOrientation', 'FlipTilt', 'ChainLift', 'TiltBound', 'PanelMesh', 'DevelopedPacking', 'DevelopedReduction',
+                 'Extremal', 'ActiveRank', 'ExtremalBridge', 'WallDeficit', 'ContactAssembly',
+                 'FrozenContacts', 'PackingLimit', 'Velocity', 'Tangent', 'LimitContacts', 'StaticLimit', 'Component', 'ContactDeveloped',
+                 'Twenty',
+                 'Radial',
+                 'MarkedWalls',
+                 'RadialSharp',
+                 'TriVel',
+                 'GridCount',
+                 'LatticeMap',
+                 'OffGrid',
+                 'RadialLimit',
+                 'Noncrystal',
+                 'Propagation',
+                 'WallLattice',
+                 'LatticeCommon',
+                 'Islands',
+                 'ExternalRows',
+                 'ThreeOff',
+                 'IslandCount',
+                 'Residual',
+                 'VacantGrid',
+                 'Cells',
+                 'Tip',
+                 'CellExtrema',
+                 'SmallCells',
+                 'GridNear',
+                 'VacancyFaces',
+                 'SixSites',
+                 'CellCenter',
+                 'OrientedCells',
+                 'Seven',
+                 'SevenCells',
+                 'OpenDisk',
+                 'SevenSites',
+                 'FaceCore',
+                 'Capacity',
+                 'VacantCore',
+                 'VacancyReductionFinal',
+                 'UniformSeven',
+                 'Approximation',
+                 'FaceForest',
+                 'CellForest',
+                 'OccupiedForest',
+                 'ForestLimit',
+                 'CornerPair',
+                 'DefectReserve',
+                 'PanelHeight',
+                 'MeshMass',
+                 'MassShortfall',
+                 'WallDescent',
+                 'MixedAll',
+                 'TwoSupports',
+                 'MixedBanks',
+                 'MixedRouting',
+                 'ProperWindow',
+                 'StripCount',
+                 'LeastFailure',
+                 'SiblingBridge',
+                 'Apex',
+                 'Mixed',
+                 'SupportSpread',
+                 'StripGap',
+                 'TurnSupport',
+                 'FoldWork',
+                 'SpreadForest',
+                 'Angular',
+                 'MixedCount',
+                 'MixedCut',
+                 'MixedOrder',
+                 'StripRigidity',
+                 'DeepMass',
+                 'DeepLimit',
+                 'Torque',
+                 'SixBounce',
+                 'DirtyCover',
+                 'CleanResidue',
+                 'PinProjection',
+                 'SparsePin',
+                 'AxisBudget',
+                 'AxisPin',
+                 'GapSupport',
+                 'Collapse',
+                 'GapBarrier',
+                 'NearestSlot',
+                 'NearestCapacity',
+                 'ContestedSeam',
+                 'LocalPin',
+                 'ReflectPin',
+                 'Confinement',
+                 'MotionCases',
+                 'FoldCut']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
+    units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
     allowed = {'propext', 'Classical.choice', 'Quot.sound'}
     for name, src in units.items():
@@ -87,6 +241,8 @@ def replay(work, checkout):
                            stderr=subprocess.STDOUT)
         print(p.stdout, end='', flush=True)
         p.check_returncode()
+        if name == 'ConditionalRoot':
+            audit_roots(p.stdout)
         if 'warning:' in p.stdout:
             raise ValueError('Lean warning in ' + name)
         for deps in re.findall(r'depends on axioms: \[([^\]]*)\]', p.stdout):
@@ -124,6 +280,109 @@ def replay(work, checkout):
             raise ValueError('missing audit for reflected_developed')
         if name == 'DevelopedReduction' and ".reduce_to_developed' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for reduce_to_developed')
+        checks = {'Extremal': 'Extremal.main', 'ActiveRank': 'Active.subset_count',
+                  'ExtremalBridge': 'Extremal.reduce_to_contacts',
+                  'WallDeficit': 'Normalized.deficit_bounds',
+                  'ContactAssembly': 'Extremal.reduce_to_scales',
+                  'FrozenContacts': 'Extremal.frozen_of_failure',
+                  'PackingLimit': 'packing_limit',
+                  'Velocity': 'velocity_limit',
+                  'Tangent': 'tangent_contacts',
+                  'LimitContacts': 'Extremal.Frozen.test',
+                  'StaticLimit': 'Extremal.reduce_to_static',
+                  'Component': 'Active.component_wall_count',
+                  'ContactDeveloped': 'Extremal.reduce_to_critical_meshes',
+                  'Twenty': 'twenty_projection_obstruction',
+                  'Radial': 'Active.outward_depth',
+                  'MarkedWalls': 'Extremal.thin_of_short',
+                  'RadialSharp': 'Active.pinned_depth',
+                  'TriVel': 'Extremal.TriVel.zero',
+                  'GridCount': 'Extremal.one_vacancy',
+                  'LatticeMap': 'Extremal.LimitTest.noGrid',
+                  'OffGrid': 'Extremal.LimitTest.off_grid',
+                  'RadialLimit': 'Extremal.Frozen.radial',
+                  'Noncrystal': 'Extremal.LimitTest.noncrystal',
+                  'Propagation': 'Extremal.lattice_third',
+                  'WallLattice': 'Extremal.lattice_wall',
+                  'LatticeCommon': 'Extremal.lattice_common',
+                  'Islands': 'Extremal.LimitTest.corners',
+                  'ExternalRows': 'Extremal.internal_count',
+                  'ThreeOff': 'Extremal.two_core',
+                  'IslandCount': 'Extremal.LimitTest.external',
+                  'Residual': 'Extremal.reduce_to_defects',
+                  'VacantGrid': 'Extremal.LimitTest.vacancy_bound',
+                  'Cells': 'Extremal.cell_bound',
+                  'Tip': 'Extremal.tip_unique',
+                  'CellExtrema': 'Extremal.triple_tip',
+                  'SmallCells': 'Extremal.small_cells',
+                  'GridNear': 'Extremal.grid_face',
+                  'VacancyFaces': 'Extremal.LimitTest.face_family',
+                  'SixSites': 'Extremal.LimitTest.six_sites',
+                  'CellCenter': 'Extremal.triple_center',
+                  'OrientedCells': 'Extremal.oriented_center',
+                  'Seven': 'Extremal.common_seven',
+                  'SevenCells': 'Extremal.seven_cells',
+                  'OpenDisk': 'Extremal.open_disk_five',
+                  'SevenSites': 'Extremal.LimitTest.seven_sites',
+                  'FaceCore': 'Extremal.prune_faces',
+                  'Capacity': 'Extremal.LimitTest.face_capacity',
+                  'VacantCore': 'Extremal.LimitTest.vacant_core',
+                  'VacancyReductionFinal': 'Extremal.reduce_to_vacancies',
+                  'UniformSeven': 'Extremal.uniform_seven_of_failure',
+                  'Approximation': 'Extremal.reduce_to_six_exceptions',
+                  'FaceForest': 'Extremal.FacePosition.adjacent',
+                  'CellForest': 'Extremal.bridge_count',
+                  'OccupiedForest': 'Extremal.occupied_forest',
+                  'ForestLimit': 'Extremal.reduce_to_forest',
+                  'CornerPair': 'Extremal.even_down_bound',
+                  'DefectReserve': 'Walls.pair_reserve',
+                  'PanelHeight': 'Circuit.height_mass',
+                  'MeshMass': 'Normalized.reflected_mass',
+                  'MassShortfall': 'Normalized.simultaneous_deficit',
+                  'WallDescent': 'Normalized.Wall.pin_between',
+                  'MixedAll': 'Developed.three_of_cuts',
+                  'TwoSupports': 'Normalized.Wall.both_links',
+                  'MixedBanks': 'Ray.read',
+                  'MixedRouting': 'Developed.touch_of_routes',
+                  'ProperWindow': 'Extremal.proper_window',
+                  'StripCount': 'Extremal.coupled_strip_count',
+                  'LeastFailure': 'Extremal.frozen_strips',
+                  'SiblingBridge': 'h2_iff',
+                  'Apex': 'Extremal.unit_share',
+                  'Mixed': 'Extremal.mixed_leaf',
+                  'SupportSpread': 'Extremal.Frozen.support_tangent',
+                  'StripGap': 'Normalized.Wall.forced_gap',
+                  'TurnSupport': 'Extremal.Frozen.turn_tangent',
+                  'SpreadForest': 'Extremal.reduce_to_spread_forest',
+                  'Angular': 'Extremal.angular_pair',
+                  'MixedCount': 'Extremal.vacancy_three',
+                  'MixedCut': 'Extremal.LimitTest.bridge_core',
+                  'MixedOrder': 'Extremal.mixed_order',
+                  'StripRigidity': 'Normalized.Wall.deep_mass',
+                  'DeepMass': 'Normalized.deep_simultaneous_deficit',
+                  'DeepLimit': 'Normalized.deep_limit',
+                  'Torque': 'Extremal.AllSpreads.torque',
+                  'SixBounce': 'Extremal.LimitTest.six_bounce',
+                  'DirtyCover': 'Extremal.dirty_cover',
+                  'CleanResidue': 'Extremal.clean_zero',
+                  'PinProjection': 'Extremal.projection_pin',
+                  'SparsePin': 'Extremal.LimitTest.sparse_pin',
+                  'AxisBudget': 'Extremal.axis_budget',
+                  'AxisPin': 'Extremal.LimitTest.forest_pin',
+                  'GapSupport': 'Normalized.Wall.outward_high',
+                  'Collapse': 'Extremal.Critical.collapse',
+                  'GapBarrier': 'Normalized.Wall.gap_barrier',
+                  'NearestSlot': 'Extremal.preferred_block',
+                  'NearestCapacity': 'Extremal.preferred_capacity',
+                  'ContestedSeam': 'Extremal.crowded_injective',
+                  'LocalPin': 'Extremal.LimitTest.local_pin',
+                  'ReflectPin': 'Extremal.LimitTest.reflect_pin',
+                  'Confinement': 'Extremal.LimitTest.confined',
+                  'MotionCases': 'Extremal.reduce_to_motion',
+                  'FoldWork': 'Extremal.Frozen.inward',
+                  'FoldCut': 'Extremal.FoldBound.escape'}
+        if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
+            raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
             raise ValueError('missing audit for remaining')
         if name == 'VacancyReduction' and ".reduce_to_assemblies' depends on axioms:" not in p.stdout:
