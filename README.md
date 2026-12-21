@@ -73,10 +73,20 @@ at every size. This remains open.
 ## Conditional root replay
 
 The original equality is still open in this development. The final
-ConditionalRoot unit in [replay.py](replay.py) checks four routes to that
-exact equality. Each route needs one additional proof, either SixExceptions,
-the exclusion of all VacancyTest configurations, the exclusion of
-all ForestTest configurations, or the exclusion of all SpreadForestTest configurations. It uses pinned
+ConditionalRoot unit in [replay.py](replay.py) checks five routes to that
+exact equality. Four require, respectively, SixExceptions, or exclusion
+of all configurations of type VacancyTest, ForestTest or SpreadForestTest.
+The fifth, [MotionCases](core/MotionCases.lean), separates dense vacancies
+from sparse vacancies. Both branches remain open.
+
+For D ≥ 8V+12, [Confinement](core/Confinement.lean) gives a nonzero
+velocity field with zero first-order shortening. At most 3(2V+3)²
+on-grid labels move. Every moving grid label has a vacancy within
+4V+6 in each of the two lattice coordinates. [ReflectPin](core/ReflectPin.lean)
+proves this even at the boundary by transporting a positive projection
+through up to three reflected rows. The other branch requires D < 8V+12.
+
+The replay uses pinned
 [H1](https://github.com/lefttosolve2/open-math-agents/pull/269695)
 and [H2](https://github.com/lefttosolve2/open-math-agents/pull/179719)
 and the original R1 implication. The conjecture declaration is excluded.

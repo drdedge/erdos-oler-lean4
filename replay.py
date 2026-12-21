@@ -35,7 +35,7 @@ def fetch(path, checkout):
 
 
 ROOT_AUDITS = ('OMA.twoCircle', 'OMA.R_wp_erdos_oler_conjecture_R1.finish_root',
-               'root_from_vacancies', 'root_from_forest', 'root_from_spread_forest', 'root_from_six_exceptions')
+               'root_from_vacancies', 'root_from_forest', 'root_from_spread_forest', 'root_from_motion', 'root_from_six_exceptions')
 
 
 def conditional_unit(statement, reduction, two):
@@ -48,7 +48,7 @@ def conditional_unit(statement, reduction, two):
         raise ValueError('unexpected declaration')
     parent = parent.replace(placeholder, target)
     two = two.split('import Mathlib', 1)[1].replace('theorem OMA.solution :', 'theorem OMA.twoCircle :')
-    return f'''import SpreadForest
+    return f'''import MotionCases
 import Approximation
 import Oler
 {two}
@@ -73,6 +73,12 @@ theorem root_from_spread_forest (h : ∀ k m, ¬ SpreadForestTest k m) : {target
   OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
     (reduce_to_spread_forest h)
 #print axioms root_from_spread_forest
+
+theorem root_from_motion (dense : ∀ k m, ¬ MotionCase false k m)
+    (sparse : ∀ k m, ¬ MotionCase true k m) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_motion dense sparse)
+#print axioms root_from_motion
 
 theorem root_from_six_exceptions (h : SixExceptions) : {target} :=
   OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
@@ -214,7 +220,11 @@ def replay(work, checkout):
                  'GapBarrier',
                  'NearestSlot',
                  'NearestCapacity',
-                 'ContestedSeam']:
+                 'ContestedSeam',
+                 'LocalPin',
+                 'ReflectPin',
+                 'Confinement',
+                 'MotionCases']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
@@ -362,7 +372,11 @@ def replay(work, checkout):
                   'GapBarrier': 'Normalized.Wall.gap_barrier',
                   'NearestSlot': 'Extremal.preferred_block',
                   'NearestCapacity': 'Extremal.preferred_capacity',
-                  'ContestedSeam': 'Extremal.crowded_injective'}
+                  'ContestedSeam': 'Extremal.crowded_injective',
+                  'LocalPin': 'Extremal.LimitTest.local_pin',
+                  'ReflectPin': 'Extremal.LimitTest.reflect_pin',
+                  'Confinement': 'Extremal.LimitTest.confined',
+                  'MotionCases': 'Extremal.reduce_to_motion'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

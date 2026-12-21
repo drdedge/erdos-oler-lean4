@@ -8,12 +8,14 @@ open Finset
 
 variable {D m : ℕ} [NeZero D] {X Y : Fin m → ℝ} {g : Pattern m}
 
-theorem LimitTest.pin_from_cover (Z : LimitTest D X Y g) [Nonempty (Fin m)]
+theorem LimitTest.pin_clean (Z : LimitTest D X Y g) [Nonempty (Fin m)]
     (B : Finset (ZMod D)) (hs : 4 * B.card < D)
     (miss : ∀ t : ZMod D, t ∉ B → ∀ i j : ℕ,
       (i=t.val ∨ j=t.val ∨ i+j=t.val ∨ i=D-t.val ∨ j=D-t.val ∨ i+j=D-t.val) →
       (i,j) ∉ vacancies D X Y) :
-    Z.c = 0 ∧ ∀ i j : ℕ, i+j ≤ D → (i,j) ∉ exceptionalSites B → ∀ u,
+    Z.c = 0 ∧ ∀ i j : ℕ, i+j ≤ D → (((i : ZMod D) ∉ B ∧ (j : ZMod D) ∉ B) ∨
+      ((i : ZMod D) ∉ B ∧ ((i+j:ℕ) : ZMod D) ∉ B) ∨
+      ((j : ZMod D) ∉ B ∧ ((i+j:ℕ) : ZMod D) ∉ B)) → ∀ u,
       X u = (i:ℝ)+j/2 → Y u = Real.sqrt 3*j/2 → Z.a u = 0 ∧ Z.b u = 0 := by
   classical
   have occupied (i j : ℕ) (hij : i+j ≤ D) (hv : (i,j) ∉ vacancies D X Y) :
@@ -34,9 +36,20 @@ theorem LimitTest.pin_from_cover (Z : LimitTest D X Y g) [Nonempty (Fin m)]
     rw [hx,hy,h₁,h₂] at this
     norm_num at this
   rw [eq]
-  have hp := projection_pin B (fun x y => Z.a (f x y))
+  have hp := projection_clean B (fun x y => Z.a (f x y))
     (fun x y => Real.sqrt 3*Z.b (f x y)) hs (fun x h => (row x h).2) i j hij he
   exact ⟨hp.1,(mul_eq_zero.mp hp.2).resolve_left (by positivity)⟩
+#print axioms LimitTest.pin_clean
+
+theorem LimitTest.pin_from_cover (Z : LimitTest D X Y g) [Nonempty (Fin m)]
+    (B : Finset (ZMod D)) (hs : 4 * B.card < D)
+    (miss : ∀ t : ZMod D, t ∉ B → ∀ i j : ℕ,
+      (i=t.val ∨ j=t.val ∨ i+j=t.val ∨ i=D-t.val ∨ j=D-t.val ∨ i+j=D-t.val) →
+      (i,j) ∉ vacancies D X Y) :
+    Z.c = 0 ∧ ∀ i j : ℕ, i+j ≤ D → (i,j) ∉ exceptionalSites B → ∀ u,
+      X u = (i:ℝ)+j/2 → Y u = Real.sqrt 3*j/2 → Z.a u = 0 ∧ Z.b u = 0 := by
+  obtain ⟨hc,H⟩ := Z.pin_clean B hs miss
+  exact ⟨hc,fun i j h he => H i j h (exceptionalSites_out B i j h he)⟩
 #print axioms LimitTest.pin_from_cover
 
 omit [NeZero D] in
