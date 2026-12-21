@@ -8,14 +8,15 @@ Standalone clean-room formalization and verification bundle based on G. Wang, J.
 ## Conditional root replay
 
 The original equality is still open in this development. The final
-ConditionalRoot unit in [replay.py](replay.py) checks two routes to that
-exact equality. Each route needs one additional proof, either SixExceptions
-or the exclusion of all VacancyTest configurations. It uses pinned
+ConditionalRoot unit in [replay.py](replay.py) checks three routes to that
+exact equality. Each route needs one additional proof, either SixExceptions,
+the exclusion of all VacancyTest configurations, or the exclusion of
+all ForestTest configurations. It uses pinned
 [H1](https://github.com/lefttosolve2/open-math-agents/pull/269695)
 and [H2](https://github.com/lefttosolve2/open-math-agents/pull/179719)
 and the original R1 implication. The conjecture declaration is excluded.
 The target type is read from the pinned statement, and the compiled unit
-audits both resulting theorems.
+audits all three resulting theorems.
 
 ## Face adjacency
 
@@ -30,6 +31,26 @@ This test alone cannot close the problem. Run
 that passes all 24 shared-side distance checks but fails separation for a
 pair meeting only at a vertex. The `--control` variant moves all centres
 to face centroids and must fail the shared-side test.
+
+## What remains for closure
+
+[ForestLimit](core/ForestLimit.lean) carries the strict shared-edge count
+into the limiting configuration. [CornerPair](core/CornerPair.lean) uses
+additional constraints between cells that meet at a vertex. In a patch
+with all 36 upward faces and the ten possible even-indexed downward
+faces, at most seven of the latter can be occupied. This excludes the
+entire eight-downward-face example family below as actual packings.
+
+[WallDescent](core/WallDescent.lean) shows that an elevated site in a
+critical wall strip has a unit neighbour strictly closer to the wall.
+Two longer consecutive-site links must therefore enclose a site on the
+wall. [MassShortfall](core/MassShortfall.lean) bounds the side deficit
+in both the triangular and reflected cases. These estimates still allow
+deficits approaching zero.
+
+[MixedAll](core/MixedAll.lean) derives distance and contact restrictions
+from paired cuts using signed area and displacement. The requisite cut
+data and placement hypotheses have yet to be proved in general.
 
 ## Extremal packings and contacts
 

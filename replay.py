@@ -35,7 +35,7 @@ def fetch(path, checkout):
 
 
 ROOT_AUDITS = ('OMA.twoCircle', 'OMA.R_wp_erdos_oler_conjecture_R1.finish_root',
-               'root_from_vacancies', 'root_from_six_exceptions')
+               'root_from_vacancies', 'root_from_forest', 'root_from_six_exceptions')
 
 
 def conditional_unit(statement, reduction, two):
@@ -48,7 +48,7 @@ def conditional_unit(statement, reduction, two):
         raise ValueError('unexpected declaration')
     parent = parent.replace(placeholder, target)
     two = two.split('import Mathlib', 1)[1].replace('theorem OMA.solution :', 'theorem OMA.twoCircle :')
-    return f'''import VacancyReductionFinal
+    return f'''import ForestLimit
 import Approximation
 import Oler
 {two}
@@ -63,6 +63,11 @@ theorem root_from_vacancies (h : ∀ k m, ¬ VacancyTest k m) : {target} :=
   OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
     (reduce_to_vacancies h)
 #print axioms root_from_vacancies
+
+theorem root_from_forest (h : ∀ k m, ¬ ForestTest k m) : {target} :=
+  OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
+    (reduce_to_forest h)
+#print axioms root_from_forest
 
 theorem root_from_six_exceptions (h : SixExceptions) : {target} :=
   OMA.R_wp_erdos_oler_conjecture_R1.finish_root OMA.solution OMA.twoCircle
@@ -162,7 +167,15 @@ def replay(work, checkout):
                  'Approximation',
                  'FaceForest',
                  'CellForest',
-                 'OccupiedForest']:
+                 'OccupiedForest',
+                 'ForestLimit',
+                 'CornerPair',
+                 'DefectReserve',
+                 'PanelHeight',
+                 'MeshMass',
+                 'MassShortfall',
+                 'WallDescent',
+                 'MixedAll']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
@@ -268,7 +281,15 @@ def replay(work, checkout):
                   'Approximation': 'Extremal.reduce_to_six_exceptions',
                   'FaceForest': 'Extremal.FacePosition.adjacent',
                   'CellForest': 'Extremal.bridge_count',
-                  'OccupiedForest': 'Extremal.occupied_forest'}
+                  'OccupiedForest': 'Extremal.occupied_forest',
+                  'ForestLimit': 'Extremal.reduce_to_forest',
+                  'CornerPair': 'Extremal.even_down_bound',
+                  'DefectReserve': 'Walls.pair_reserve',
+                  'PanelHeight': 'Circuit.height_mass',
+                  'MeshMass': 'Normalized.reflected_mass',
+                  'MassShortfall': 'Normalized.simultaneous_deficit',
+                  'WallDescent': 'Normalized.Wall.pin_between',
+                  'MixedAll': 'Developed.three_of_cuts'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:
