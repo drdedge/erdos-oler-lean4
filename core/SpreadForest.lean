@@ -1,6 +1,7 @@
 import ForestLimit
 import LeastFailure
 import TurnSupport
+import FoldWork
 
 /-!
 # Limiting forests with simultaneous proper-window constraints
@@ -22,7 +23,7 @@ def AllSpreads (k : ℕ) (X Y a b : Fin m → ℝ) : Prop :=
 theorem Frozen.spread_test (F : Frozen k m)
     (smaller : ∀ j, 2 ≤ j → j < k → SideBound j) :
     ∃ Z : LimitTest ((k:ℝ)-1) F.X F.Y (pattern (F.packing 0)),
-      AllSpreads k F.X F.Y Z.a Z.b := by
+      AllSpreads k F.X F.Y Z.a Z.b ∧ Inward ((k:ℝ)-1) F.X F.Y Z.a Z.b Z.c := by
   have hd := (F.packing 0).pos.trans (F.critical 0).short
   obtain ⟨hi,hs,ht⟩ := packing_limit (x := fun t => (F.packing t).x)
     (y := fun t => (F.packing t).y) F.hx F.hy F.hl hd
@@ -63,8 +64,11 @@ theorem Frozen.spread_test (F : Frozen k m)
     refine (Eventually.of_forall fun t => ?_).frequently
     rw [← F.fixed (φ t)] at h
     exact (mem_filter.mp h).2.2.2
-  · intro j hj hjk S hs ω
-    exact F.turn_tangent hj (smaller j hj hjk) S hs hφ hpos hzero ω ha hb
+  · constructor
+    · intro j hj hjk S hs ω
+      exact F.turn_tangent hj (smaller j hj hjk) S hs hφ hpos hzero ω ha hb
+    · obtain ⟨T⟩ := F.test
+      exact F.inward T.drawing hφ hpos ha hb hL
 #print axioms Frozen.spread_test
 
 def SpreadForestTest (k m : ℕ) : Prop :=
@@ -72,7 +76,8 @@ def SpreadForestTest (k m : ℕ) : Prop :=
   ∃ (X Y : Fin m → ℝ) (g : Pattern m) (p q r : Fin m),
     7 ≤ (islands X Y).card ∧ ForestCore (k-1) X Y ∧
     Thin k g ∧ MarkedRadial ((k:ℝ)-1) X Y g ∧ DenseDefect X Y g ∧
-    (∃ Z : LimitTest ((k:ℝ)-1) X Y g, AllSpreads k X Y Z.a Z.b) ∧
+    (∃ Z : LimitTest ((k:ℝ)-1) X Y g, AllSpreads k X Y Z.a Z.b ∧
+      Inward ((k:ℝ)-1) X Y Z.a Z.b Z.c ∧ FoldBound ((k:ℝ)-1) X Y g) ∧
     (∀ e ∈ g.2.2.2, e.1 < e.2) ∧
     p ∈ g.1 ∧ p ∈ g.2.1 ∧ q ∈ g.1 ∧ q ∈ g.2.2.1 ∧
     r ∈ g.2.1 ∧ r ∈ g.2.2.1 ∧
@@ -112,7 +117,7 @@ theorem spread_forest_of_failure (h : ¬ OMA.R_wp_erdos_oler_conjecture_R1.H3) :
     intro S hS
     rw [rows_eq]
     exact hcount S hS
-  obtain ⟨Z,hsp⟩ := F.spread_test smaller
+  obtain ⟨Z,hsp,hw⟩ := F.spread_test smaller
   have hZ : LimitTest (↑(k-1 : ℕ)) F.X F.Y (pattern P) := by
     rw [Nat.cast_sub (show 1 ≤ k by omega), Nat.cast_one]
     exact Z
@@ -127,7 +132,7 @@ theorem spread_forest_of_failure (h : ¬ OMA.R_wp_erdos_oler_conjecture_R1.H3) :
     card_pos.mp (lt_of_lt_of_le (by decide : 0 < 3) dense.1)
   exact ⟨k,m,hk,hc.size,F.X,F.Y,pattern P,p,q,r,hZ.seven_sites size ne,
     hZ.forest_core size ne,thin_of_short P (by omega) hc.short,
-    F.radial,dense,⟨Z,hsp⟩,ho,pb,pl,qb,qr,rl,rr,rank⟩
+    F.radial,dense,⟨Z,hsp,hw,F.fold_bound⟩,ho,pb,pl,qb,qr,rl,rr,rank⟩
 #print axioms spread_forest_of_failure
 
 theorem reduce_to_spread_forest (h : ∀ k m, ¬ SpreadForestTest k m) :

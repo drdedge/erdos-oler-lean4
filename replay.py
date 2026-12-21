@@ -199,6 +199,7 @@ def replay(work, checkout):
                  'SupportSpread',
                  'StripGap',
                  'TurnSupport',
+                 'FoldWork',
                  'SpreadForest',
                  'Angular',
                  'MixedCount',
@@ -224,7 +225,8 @@ def replay(work, checkout):
                  'LocalPin',
                  'ReflectPin',
                  'Confinement',
-                 'MotionCases']:
+                 'MotionCases',
+                 'FoldCut']:
         units[name] = (ROOT / 'core' / (name + '.lean')).read_text()
     units['ConditionalRoot'] = conditional_unit(statement, reduction, two)
     env = dict(os.environ, LEAN_PATH=str(work) + os.pathsep + os.environ['LEAN_PATH'])
@@ -376,7 +378,9 @@ def replay(work, checkout):
                   'LocalPin': 'Extremal.LimitTest.local_pin',
                   'ReflectPin': 'Extremal.LimitTest.reflect_pin',
                   'Confinement': 'Extremal.LimitTest.confined',
-                  'MotionCases': 'Extremal.reduce_to_motion'}
+                  'MotionCases': 'Extremal.reduce_to_motion',
+                  'FoldWork': 'Extremal.Frozen.inward',
+                  'FoldCut': 'Extremal.FoldBound.escape'}
         if name in checks and f".{checks[name]}' depends on axioms:" not in p.stdout:
             raise ValueError('missing audit for ' + checks[name])
         if name == 'Remaining' and '.remaining\' depends on axioms:' not in p.stdout:

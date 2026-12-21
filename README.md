@@ -32,6 +32,20 @@ The exact check in forest_obstruction.py leaves 20 bridges after peeling,
 so this particular 44-cell example fails the new test. Exclusion of all
 possible families remains open.
 
+## Testing every shorter drawing
+
+[FoldWork](core/FoldWork.lean) compares each critical packing with an
+arbitrary drawing of its marked graph. The drawing must keep marked
+wall incidences and have marked edge lengths at most one. Its labels
+may even coincide. The peak condition gives a global linear inequality
+against every such drawing and a sign constraint on the limiting
+velocity field. Both tests are included in SpreadForestTest and MotionCase.
+
+[FoldCut](core/FoldCut.lean) applies the inequality to translating a subset.
+In any chosen direction, a site with positive projection from the centroid
+has a path of marked contacts with nondecreasing projections to a marked
+wall whose tangent is not parallel to the direction.
+
 ## Sparse vacancies and wall motion
 
 Write D = k−1 and let V count vacant lattice sites in a one-vacancy

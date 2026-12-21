@@ -11,6 +11,7 @@ def MotionCase (sparse : Bool) (k m : ℕ) : Prop :=
     7 ≤ (islands X Y).card ∧ ForestCore (k-1) X Y ∧
     Thin k g ∧ MarkedRadial ((k:ℝ)-1) X Y g ∧ DenseDefect X Y g ∧
     (∃ Z : LimitTest (↑(k-1 : ℕ)) X Y g, AllSpreads k X Y Z.a Z.b ∧
+      Inward (↑(k-1 : ℕ)) X Y Z.a Z.b Z.c ∧ FoldBound (↑(k-1 : ℕ)) X Y g ∧
       let V := (vacancies (k-1) X Y).card
       (2*(V+1) < k-1 → Z.c = 0) ∧
       if sparse then 8*V+12 ≤ k-1 ∧ Z.c = 0 ∧ Confined (k-1) X Y Z.a Z.b
@@ -33,12 +34,12 @@ theorem motion_of_failure (h : ¬ OMA.R_wp_erdos_oler_conjecture_R1.H3) :
   have ne := card_pos.mp (show 0 < (islands X Y).card by omega)
   let : NeZero (k-1) := ⟨by omega⟩
   rw [← Nat.cast_one (R:=ℝ),← Nat.cast_sub hn] at hZ
-  obtain ⟨Z,sp⟩ := hZ
+  obtain ⟨Z,sp,inw,fb⟩ := hZ
   by_cases hs : 8*(vacancies (k-1) X Y).card+12 ≤ k-1
   · refine ⟨true,k,m,hk,hm,X,Y,g,p,q,r,many,core,thin,rad,dense,?_,rest⟩
-    exact ⟨Z,sp,Z.forest_c_zero size ne,by simpa using And.intro hs (Z.confined size ne hs)⟩
+    exact ⟨Z,sp,inw,fb,Z.forest_c_zero size ne,by simpa using And.intro hs (Z.confined size ne hs)⟩
   · refine ⟨false,k,m,hk,hm,X,Y,g,p,q,r,many,core,thin,rad,dense,?_,rest⟩
-    exact ⟨Z,sp,Z.forest_c_zero size ne,by simpa using lt_of_not_ge hs⟩
+    exact ⟨Z,sp,inw,fb,Z.forest_c_zero size ne,by simpa using lt_of_not_ge hs⟩
 #print axioms motion_of_failure
 
 theorem reduce_to_motion (dense : ∀ k m, ¬ MotionCase false k m)
